@@ -208,12 +208,14 @@
     keys.forEach((key) => {
       const trigger = document.getElementById(`trigger-${key}`);
       const popover = document.getElementById(`popover-${key}`);
+      const card = trigger.closest(".slicer-card");
       trigger.addEventListener("click", (e) => {
         e.stopPropagation();
         const isOpen = !popover.classList.contains("hidden");
         closeAllPopovers();
         if (!isOpen) {
           popover.classList.remove("hidden");
+          if (card) card.classList.add("is-open");
           trigger.setAttribute("aria-expanded", "true");
           const search = document.getElementById(`search-${key}`);
           if (search) search.focus();
@@ -227,6 +229,7 @@
 
   function closeAllPopovers() {
     document.querySelectorAll(".slicer-popover").forEach((p) => p.classList.add("hidden"));
+    document.querySelectorAll(".slicer-card.is-open").forEach((c) => c.classList.remove("is-open"));
     document.querySelectorAll(".slicer-trigger").forEach((t) => t.setAttribute("aria-expanded", "false"));
   }
 
@@ -569,7 +572,7 @@
 
     state.charts.empresas.setOption({
       animationDuration: 300,
-      grid: { top: 6, right: 64, bottom: 20, left: 155 },
+      grid: { top: 6, right: 56, bottom: 20, left: 8, containLabel: true },
       tooltip: {
         trigger: "item",
         formatter: (p) =>
@@ -709,7 +712,7 @@
 
     state.charts.proc.setOption({
       animationDuration: 300,
-      grid: { top: 6, right: 44, bottom: 20, left: 165 },
+      grid: { top: 6, right: 44, bottom: 20, left: 8, containLabel: true },
       tooltip: {
         trigger: "item",
         formatter: (p) =>
