@@ -57,6 +57,8 @@ body {
 
 /* ============ HEADER & SLICERS ============ */
 .top-header {
+  position: relative;
+  z-index: 1000;
   display: grid;
   grid-template-columns: minmax(320px, 1.05fr) minmax(420px, 1.45fr);
   gap: 10px;
@@ -139,6 +141,7 @@ body {
 
 .slicer-card {
   position: relative;
+  z-index: 1;
   background: var(--card-bg);
   border: 1px solid var(--cyan);
   border-radius: var(--radius);
@@ -148,6 +151,10 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.slicer-card.is-open {
+  z-index: 50;
 }
 
 .slicer-label {
@@ -197,12 +204,12 @@ body {
   left: 0;
   min-width: 100%;
   width: max-content;
-  max-width: 310px;
+  max-width: 320px;
   background: #ffffff;
   border: 1px solid var(--cyan);
   border-radius: var(--radius);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
-  z-index: 50;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+  z-index: 200;
   padding: 6px;
 }
 
@@ -341,6 +348,8 @@ body {
 
 /* ============ KPI CARDS ============ */
 .kpi-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
@@ -403,6 +412,8 @@ body {
 
 /* ============ MAIN 2-COLUMN GRID ============ */
 .main-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.68fr) minmax(340px, 1fr);
   gap: 10px;
