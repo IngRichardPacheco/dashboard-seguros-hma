@@ -152,6 +152,48 @@
     document.querySelectorAll(".slicer-trigger").forEach((t) => t.setAttribute("aria-expanded", "false"));
   }
 
+  function getTabDefaultRange(tab) {
+    const latestYear = parseInt((state.maxYm || "2026-12").slice(0, 4), 10);
+    const firstYear = parseInt((state.minYm || "2023-01").slice(0, 4), 10);
+    const latestStart = `${latestYear}-01`;
+    const latestEnd = state.maxYm || `${latestYear}-12`;
+
+    if (tab === "resumen" || tab === "tipo-mes" || tab === "observados") {
+      return { from: latestStart, to: latestEnd };
+    }
+    if (tab === "comparativo") {
+      const prevYear = Math.max(firstYear, latestYear - 1);
+      return { from: `${prevYear}-01`, to: latestEnd };
+    }
+    // tipo-anio y anio: histórico completo para ver evolución y tendencia anual
+    return { from: state.minYm, to: state.maxYm };
+  }
+
+  function applyTabDefaultRange(tab) {
+    const def = getTabDefaultRange(tab);
+    state.filters.ymFrom = def.from;
+    state.filters.ymTo = def.to;
+    state.filters.chartYm = null;
+    if (state.syncPeriodUI) state.syncPeriodUI();
+  }
+
+  function linearTrend(values) {
+    const n = values.length;
+    if (n < 2) return values.slice();
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+    for (let i = 0; i < n; i++) {
+      sumX += i;
+      sumY += values[i];
+      sumXY += i * values[i];
+      sumXX += i * i;
+    }
+    const denom = n * sumXX - sumX * sumX;
+    if (!denom) return values.slice();
+    const slope = (n * sumXY - sumX * sumY) / denom;
+    const intercept = (sumY - slope * sumX) / n;
+    return values.map((_, i) => Math.max(0, Number((intercept + slope * i).toFixed(2))));
+  }
+
   function setupPeriodControls() {
     const fromEl = document.getElementById("month-from");
     const toEl = document.getElementById("month-to");
@@ -164,13 +206,19 @@
     fromEl.value = state.filters.ymFrom;
     toEl.value = state.filters.ymTo;
 
+    function getYearEnd(yr) {
+      const dec = `${yr}-12`;
+      return dec > state.maxYm ? state.maxYm : dec;
+    }
+
     function highlightYearPills() {
       pillsWrap.querySelectorAll(".year-pill").forEach((btn) => {
         const yr = btn.dataset.year;
         const isMatch =
           yr === "ALL"
             ? state.filters.ymFrom === state.minYm && state.filters.ymTo === state.maxYm
-            : state.filters.ymFrom === `${yr}-01` && state.filters.ymTo === `${yr}-12`;
+            : state.filters.ymFrom === `${yr}-01` &&
+              (state.filters.ymTo === `${yr}-12` || state.filters.ymTo === getYearEnd(yr));
         btn.classList.toggle("active", isMatch);
       });
     }
@@ -188,7 +236,7 @@
           state.filters.ymTo = state.maxYm;
         } else {
           state.filters.ymFrom = `${yr}-01`;
-          state.filters.ymTo = `${yr}-12`;
+          state.filters.ymTo = getYearEnd(yr);
         }
         fromEl.value = state.filters.ymFrom;
         toEl.value = state.filters.ymTo;
@@ -248,11 +296,12 @@
 
   function hasActiveFilters() {
     const f = state.filters;
+    const def = getTabDefaultRange(state.activeTab);
     return (
       f.tipo.size !== state.dims.tipos.length ||
       f.auditor.size !== state.dims.auditores.length ||
-      f.ymFrom !== state.defaultFromYm ||
-      f.ymTo !== state.defaultToYm ||
+      f.ymFrom !== def.from ||
+      f.ymTo !== def.to ||
       Boolean(f.chartTipo || f.chartAuditor || f.chartYm)
     );
   }
@@ -260,8 +309,9 @@
   function resetFilters() {
     state.filters.tipo = new Set(state.dims.tipos);
     state.filters.auditor = new Set(state.dims.auditores);
-    state.filters.ymFrom = state.defaultFromYm;
-    state.filters.ymTo = state.defaultToYm;
+    const def = getTabDefaultRange(state.activeTab);
+    state.filters.ymFrom = def.from;
+    state.filters.ymTo = def.to;
     state.filters.chartTipo = null;
     state.filters.chartAuditor = null;
     state.filters.chartYm = null;
@@ -692,18 +742,12 @@
     }
     const yrs = Array.from(byY.keys()).sort((a, b) => a - b);
 
-    const renderBar = (id, metric, color, isMoney) => {
-      getChart(id).setOption({
-        animationDuration: 280,
-        tooltip: {
-          trigger: "axis",
-          axisPointer: { type: "shadow" },
-          valueFormatter: (v) => (isMoney ? formatSoles(v) : fmtInt.format(v))
-        },
-        grid: { top: 28, right: 16, bottom: 26, left: 60 },
-        xAxis: { type: "category", data: yrs.map(String) },
-        yAxis: { type: "value", axisLabel: { fontSize: 10, formatter: (v) => formatCompact(v) } },
-        series: [{
+    const renderBar = (id, seriesName, metric, color, isMoney) => {
+      const vals = yrs.map((y) => (isMoney ? Number(byY.get(y)[metric].toFixed(2)) : byY.get(y)[metric]));
+      const trend = linearTrend(vals);
+      const series = [
+        {
+          name: seriesName,
           type: "bar",
           barMaxWidth: 64,
           itemStyle: { color, borderRadius: [4, 4, 0, 0] },
@@ -714,13 +758,37 @@
             fontWeight: 600,
             formatter: (p) => (isMoney ? "S/ " + formatCompact(p.value) : fmtInt.format(p.value))
           },
-          data: yrs.map((y) => (isMoney ? Number(byY.get(y)[metric].toFixed(2)) : byY.get(y)[metric]))
-        }]
+          data: vals
+        }
+      ];
+      if (yrs.length >= 2) {
+        series.push({
+          name: "Línea de tendencia",
+          type: "line",
+          symbol: "circle",
+          symbolSize: 6,
+          lineStyle: { color: "#F97316", width: 2.8, type: "dashed" },
+          itemStyle: { color: "#F97316" },
+          data: trend
+        });
+      }
+      getChart(id).setOption({
+        animationDuration: 280,
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          valueFormatter: (v) => (isMoney ? formatSoles(v) : fmtInt.format(v))
+        },
+        legend: { top: 2, textStyle: { fontSize: 11 } },
+        grid: { top: 34, right: 16, bottom: 26, left: 60 },
+        xAxis: { type: "category", data: yrs.map(String) },
+        yAxis: { type: "value", axisLabel: { fontSize: 10, formatter: (v) => formatCompact(v) } },
+        series
       }, true);
     };
 
-    renderBar("chart-p4-atenc", "cnt", CYAN, false);
-    renderBar("chart-p4-rec", "rec", BLUE, true);
+    renderBar("chart-p4-atenc", "Atenciones", "cnt", CYAN, false);
+    renderBar("chart-p4-rec", "Recaudación", "rec", BLUE, true);
     fillAnnualTables(rows, "tbl-p4-atenc", "tot-p4-atenc", "tbl-p4-rec", "tot-p4-rec");
   }
 
@@ -967,13 +1035,8 @@
         document.querySelectorAll(".page-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${target}`));
 
-        // En pestañas comparativas multi-año, si el usuario solo tenía 2026 seleccionado y nunca tocó fechas, ofrecer vista completa
-        if (["tipo-anio", "anio", "comparativo"].includes(target) &&
-            state.filters.ymFrom === state.defaultFromYm && state.filters.ymTo === state.defaultToYm) {
-          state.filters.ymFrom = state.minYm;
-          state.filters.ymTo = state.maxYm;
-          if (state.syncPeriodUI) state.syncPeriodUI();
-        }
+        // Aplicar el rango de fechas por defecto configurado para cada pestaña
+        applyTabDefaultRange(target);
         renderActiveTab();
       });
     });
@@ -1011,15 +1074,15 @@
       state.minYm = yms[0] || "2023-01";
       state.maxYm = yms[yms.length - 1] || "2026-12";
 
-      // Por defecto igual al PBIX: último año disponible (2026)
-      const latestYear = state.years[state.years.length - 1];
-      state.defaultFromYm = latestYear ? `${latestYear}-01` : state.minYm;
-      state.defaultToYm = latestYear ? `${latestYear}-12` : state.maxYm;
+      // Por defecto para Tab 1: año del último periodo registrado
+      const def = getTabDefaultRange("resumen");
+      state.defaultFromYm = def.from;
+      state.defaultToYm = def.to;
 
       state.filters.tipo = new Set(state.dims.tipos);
       state.filters.auditor = new Set(state.dims.auditores);
-      state.filters.ymFrom = state.defaultFromYm;
-      state.filters.ymTo = state.defaultToYm;
+      state.filters.ymFrom = def.from;
+      state.filters.ymTo = def.to;
 
       setupPopovers();
       setupDropdown("tipo", state.dims.tipos, "Todos");
