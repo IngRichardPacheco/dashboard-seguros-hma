@@ -451,16 +451,19 @@
     }, true);
   }
 
-  function renderHorizontalBar(chart, rows, dimKey, activeVal, limit, maxLabel) {
+  function renderHorizontalBar(chart, countId, rows, dimKey, activeVal, maxLabel) {
     const dict = state.dims[dimKey];
     const map = new Map();
     for (const r of rows) {
       const name = dict[r[dimKey === "auditores" ? "a" : "p"]];
       map.set(name, (map.get(name) || 0) + r.cnt);
     }
-    let sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
-    if (limit > 0) sorted = sorted.slice(0, limit);
-    sorted.reverse();
+    const sorted = Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .reverse();
+
+    const countEl = document.getElementById(countId);
+    if (countEl) countEl.textContent = `(${sorted.length})`;
 
     const data = sorted.map(([name, val]) => ({
       value: val,
@@ -471,12 +474,33 @@
       }
     }));
 
+    const visibleBars = 14;
+    const needsScroll = sorted.length > visibleBars;
+
     chart.setOption({
       animationDuration: 300,
-      grid: { top: 6, right: 56, bottom: 20, left: 8, containLabel: true },
-      dataZoom: sorted.length > 18
-        ? [{ type: "inside", yAxisIndex: 0, startValue: sorted.length - 15, endValue: sorted.length - 1 },
-           { type: "slider", yAxisIndex: 0, width: 10, right: 2, startValue: sorted.length - 15, endValue: sorted.length - 1 }]
+      grid: { top: 6, right: needsScroll ? 70 : 56, bottom: 20, left: 8, containLabel: true },
+      dataZoom: needsScroll
+        ? [
+            {
+              type: "inside",
+              yAxisIndex: 0,
+              startValue: sorted.length - visibleBars,
+              endValue: sorted.length - 1,
+              zoomOnMouseWheel: false,
+              moveOnMouseWheel: true
+            },
+            {
+              type: "slider",
+              yAxisIndex: 0,
+              width: 12,
+              right: 2,
+              startValue: sorted.length - visibleBars,
+              endValue: sorted.length - 1,
+              brushSelect: false,
+              showDetail: false
+            }
+          ]
         : [],
       tooltip: {
         trigger: "item",
@@ -494,7 +518,7 @@
         data: sorted.map(([name]) => truncateLabel(name, maxLabel)),
         axisLine: { lineStyle: { color: "#cbd5e1" } },
         axisTick: { show: false },
-        axisLabel: { fontSize: 9.5, color: "#334155" }
+        axisLabel: { fontSize: 9.5, color: "#334155", interval: 0 }
       },
       series: [
         {
@@ -536,8 +560,8 @@
     renderKPIs(rows);
     renderTrend();
     renderTipo();
-    renderHorizontalBar(state.charts.auditor, getFiltered("auditor"), "auditores", state.filters.chartAuditor, state.audLimit, 24);
-    renderHorizontalBar(state.charts.prest, getFiltered("prest"), "prestaciones", state.filters.chartPrest, 16, 28);
+    renderHorizontalBar(state.charts.auditor, "count-aud-auditor", getFiltered("auditor"), "auditores", state.filters.chartAuditor, 24);
+    renderHorizontalBar(state.charts.prest, "count-aud-prestacion", getFiltered("prest"), "prestaciones", state.filters.chartPrest, 28);
     updateMeta();
   }
 
