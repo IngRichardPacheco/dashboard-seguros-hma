@@ -450,7 +450,7 @@
     renderDonut("chart-p1-donut-atenc", "cnt", false);
     renderDonut("chart-p1-donut-rec", "rec", true);
 
-    // 3. Barras por AuditorPlataforma (Top 12)
+    // 3. Barras por AuditorPlataforma (TODOS con scroll vertical como Power BI)
     const rowsAud = getFiltered("auditor");
     const byAud = new Map();
     for (const r of rowsAud) {
@@ -460,13 +460,15 @@
       prev.rec += r.rec;
       byAud.set(name, prev);
     }
-    const renderAudBar = (chartId, metric, isMoney) => {
+    const renderAudBar = (chartId, countId, metric, isMoney) => {
       const ch = getChart(chartId);
       const active = state.filters.chartAuditor;
       const sorted = Array.from(byAud.entries())
         .sort((a, b) => b[1][metric] - a[1][metric])
-        .slice(0, 12)
         .reverse();
+      const countEl = document.getElementById(countId);
+      if (countEl) countEl.textContent = `(${sorted.length})`;
+
       const data = sorted.map(([name, vals]) => ({
         value: isMoney ? Number(vals[metric].toFixed(2)) : vals[metric],
         fullName: name,
@@ -475,9 +477,33 @@
           borderRadius: [0, 3, 3, 0]
         }
       }));
+      const visibleBars = 12;
+      const needsScroll = sorted.length > visibleBars;
       ch.setOption({
         animationDuration: 280,
-        grid: { top: 6, right: 56, bottom: 20, left: 8, containLabel: true },
+        grid: { top: 6, right: needsScroll ? 70 : 56, bottom: 20, left: 8, containLabel: true },
+        dataZoom: needsScroll
+          ? [
+              {
+                type: "inside",
+                yAxisIndex: 0,
+                startValue: sorted.length - visibleBars,
+                endValue: sorted.length - 1,
+                zoomOnMouseWheel: false,
+                moveOnMouseWheel: true
+              },
+              {
+                type: "slider",
+                yAxisIndex: 0,
+                width: 12,
+                right: 2,
+                startValue: sorted.length - visibleBars,
+                endValue: sorted.length - 1,
+                brushSelect: false,
+                showDetail: false
+              }
+            ]
+          : [],
         tooltip: {
           trigger: "item",
           formatter: (p) =>
@@ -490,9 +516,9 @@
         },
         yAxis: {
           type: "category",
-          data: sorted.map(([name]) => truncateLabel(name, 22)),
+          data: sorted.map(([name]) => truncateLabel(name, 24)),
           axisTick: { show: false },
-          axisLabel: { fontSize: 9.5, color: "#334155" }
+          axisLabel: { fontSize: 9.5, color: "#334155", interval: 0 }
         },
         series: [{
           type: "bar",
@@ -517,8 +543,8 @@
         });
       }
     };
-    renderAudBar("chart-p1-bar-atenc", "cnt", false);
-    renderAudBar("chart-p1-bar-rec", "rec", true);
+    renderAudBar("chart-p1-bar-atenc", "count-p1-aud-atenc", "cnt", false);
+    renderAudBar("chart-p1-bar-rec", "count-p1-aud-rec", "rec", true);
   }
 
   /* ============ HELPER: TABLAS ANUALES ============ */
