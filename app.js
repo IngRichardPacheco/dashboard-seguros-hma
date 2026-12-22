@@ -926,8 +926,8 @@
 
   async function boot() {
     try {
-      const resp = await fetch(`data/dashboard-data.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} al cargar dashboard-data.json`);
+      const resp = await fetch(`data/tercerizacion.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} al cargar tercerizacion.json`);
       const raw = await resp.json();
       state.raw = raw;
 
