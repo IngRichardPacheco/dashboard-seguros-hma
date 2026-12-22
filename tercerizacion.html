@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo - Tercerización Oficina de Seguros HMA</title>
+  <link rel="icon" type="image/png" href="assets/logo-hma.png" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <div class="dashboard-shell">
+    <!-- ENCABEZADO + FILTROS -->
+    <header class="top-header">
+      <div class="brand-block">
+        <img src="assets/logo-hma.png" alt="Logo Hospital María Auxiliadora" class="brand-logo" />
+        <div class="brand-text">
+          <h1>DASHBOARD EJECUTIVO - TERCERIZACIÓN OFICINA DE SEGUROS HMA</h1>
+          <div class="meta-bar">
+            <a href="index.html" class="btn-menu-back">← Menú Principal</a>
+            <span class="meta-pill" id="meta-updated">Cargando datos...</span>
+            <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
+            <button type="button" class="btn-reset hidden" id="btn-reset-filters" title="Limpiar todos los filtros">
+              ✕ Limpiar filtros
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slicers-bar" role="region" aria-label="Filtros principales">
+        <!-- Slicer Empresa -->
+        <div class="slicer-card" data-slicer="empresa">
+          <div class="slicer-label">Empresa</div>
+          <button type="button" class="slicer-trigger" id="trigger-empresa" aria-expanded="false">
+            <span class="slicer-value" id="value-empresa">Todas</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-empresa">
+            <input type="text" class="slicer-search" id="search-empresa" placeholder="Buscar empresa..." />
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-empresa" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-empresa"></div>
+          </div>
+        </div>
+
+        <!-- Slicer Estado -->
+        <div class="slicer-card" data-slicer="estado">
+          <div class="slicer-label">Estado</div>
+          <button type="button" class="slicer-trigger" id="trigger-estado" aria-expanded="false">
+            <span class="slicer-value" id="value-estado">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-estado">
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-estado" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-estado"></div>
+          </div>
+        </div>
+
+        <!-- Slicer TipoSeguro -->
+        <div class="slicer-card" data-slicer="tipoSeguro">
+          <div class="slicer-label">TipoSeguro</div>
+          <button type="button" class="slicer-trigger" id="trigger-tipoSeguro" aria-expanded="false">
+            <span class="slicer-value" id="value-tipoSeguro">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-tipoSeguro">
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-tipoSeguro" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-tipoSeguro"></div>
+          </div>
+        </div>
+
+        <!-- Slicer Fecha -->
+        <div class="slicer-card slicer-date-card">
+          <div class="slicer-label">Fecha</div>
+          <div class="date-inputs-row">
+            <input type="date" id="date-from" class="date-input" aria-label="Fecha desde" />
+            <span class="date-sep">–</span>
+            <input type="date" id="date-to" class="date-input" aria-label="Fecha hasta" />
+          </div>
+          <div class="range-slider-wrap">
+            <div class="range-track-bg"></div>
+            <div class="range-track-fill" id="range-track-fill"></div>
+            <input type="range" id="range-min" class="range-thumb" min="0" max="100" value="0" aria-label="Rango fecha inicio" />
+            <input type="range" id="range-max" class="range-thumb" min="0" max="100" value="100" aria-label="Rango fecha fin" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid" aria-label="Indicadores clave">
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-cantidad.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Atenciones</div>
+          <div class="kpi-value" id="kpi-atenciones">0</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-monto.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Monto Registrado (S/)</div>
+          <div class="kpi-value" id="kpi-monto">S/ 0.00</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-empresas.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Empresas Proveedoras</div>
+          <div class="kpi-value" id="kpi-empresas">0</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-pacientes.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Pacientes Únicos</div>
+          <div class="kpi-value" id="kpi-pacientes">0</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-grid">
+      <div class="col-left">
+        <section class="visual-card chart-trend-card">
+          <div class="visual-header">
+            <h2>Tendencia Mensual de Montos</h2>
+            <div class="visual-actions">
+              <div class="segmented" role="group" aria-label="Nivel de agrupación temporal">
+                <button type="button" class="seg-btn active" data-granularity="month">Año / Mes</button>
+                <button type="button" class="seg-btn" data-granularity="year">Solo Año</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-trend"></div>
+        </section>
+
+        <section class="visual-card table-card">
+          <div class="visual-header table-toolbar">
+            <h2>Detalle de Atenciones <span class="table-count-badge" id="table-count-badge">0</span></h2>
+            <div class="table-controls">
+              <input type="search" id="table-search" class="table-search" placeholder="Buscar paciente, factura, DNI..." />
+              <button type="button" id="btn-export-csv" class="btn-export" title="Descargar datos filtrados en CSV">
+                ⬇ Exportar CSV
+              </button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="detail-table">
+              <thead>
+                <tr>
+                  <th data-sort="anio" class="sortable col-num">Año <span class="sort-ind"></span></th>
+                  <th data-sort="mesNum" class="sortable">Mes <span class="sort-ind"></span></th>
+                  <th data-sort="factura" class="sortable">Factura <span class="sort-ind"></span></th>
+                  <th data-sort="paciente" class="sortable">Paciente <span class="sort-ind"></span></th>
+                  <th data-sort="monto" class="sortable col-num active-sort">Monto <span class="sort-ind">▼</span></th>
+                  <th data-sort="estado" class="sortable col-estado">Estado <span class="sort-ind"></span></th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr><td colspan="6" class="empty-cell">Cargando registros...</td></tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" class="total-label">Total</td>
+                  <td class="col-num total-amount" id="table-total-monto">S/ 0.00</td>
+                  <td class="col-estado total-count" id="table-total-rows">0 reg.</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-right">
+        <section class="visual-card chart-side-card">
+          <div class="visual-header">
+            <h2>Montos por Empresa</h2>
+          </div>
+          <div class="chart-box" id="chart-empresas"></div>
+        </section>
+
+        <section class="visual-card chart-side-card">
+          <div class="visual-header">
+            <h2>Atenciones por Estado</h2>
+          </div>
+          <div class="chart-box" id="chart-estados"></div>
+        </section>
+
+        <section class="visual-card chart-side-card">
+          <div class="visual-header">
+            <h2>Procedimientos por Cantidad</h2>
+            <span class="visual-hint" id="proc-total-badge"></span>
+          </div>
+          <div class="chart-box" id="chart-procedimientos"></div>
+        </section>
+      </div>
+    </main>
+
+    <div class="error-banner hidden" id="error-banner" role="alert"></div>
+  </div>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
