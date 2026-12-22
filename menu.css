@@ -1,0 +1,256 @@
+:root {
+  --navy: #141b8c;
+  --royal: #2541d8;
+  --orange: #ea651e;
+  --green: #0a8f4d;
+  --purple: #7c1fe0;
+  --text-dark: #1e293b;
+  --text-muted: #475569;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-dark);
+  background: linear-gradient(135deg, #e8f1fb 0%, #f5f9ff 52%, #dceafb 100%);
+  overflow-x: hidden;
+}
+
+.menu-bg-photo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("assets/fondo-dashboard.png") left center / cover no-repeat;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.menu-bg-waves {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.menu-hex-art {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  width: 310px;
+  max-width: 36vw;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.menu-shell {
+  position: relative;
+  z-index: 3;
+  min-height: calc(100vh - 64px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+}
+
+.menu-hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menu-title {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--navy);
+  line-height: 1.05;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.menu-subtitle {
+  margin: 6px 0 16px;
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--royal);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9);
+}
+
+.menu-logo-ring {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 6px;
+  box-shadow: 0 10px 28px rgba(20, 27, 140, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.menu-cards-grid {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(230px, 1fr));
+  gap: 26px;
+  align-items: stretch;
+}
+
+.portal-card {
+  text-decoration: none;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 28px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.portal-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 22px 44px rgba(11, 36, 143, 0.26);
+}
+
+.card-produccion:hover { border-color: var(--orange); }
+.card-auditoria:hover  { border-color: var(--green); }
+.card-tercerizacion:hover { border-color: var(--purple); }
+
+.portal-icon-circle {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+.portal-icon-circle svg {
+  width: 48px;
+  height: 48px;
+}
+
+.icon-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+.icon-green  { background: linear-gradient(135deg, #10b981, #047857); }
+.icon-purple { background: linear-gradient(135deg, #9333ea, #6d28d9); }
+
+.portal-card-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.card-produccion .portal-card-title    { color: var(--orange); }
+.card-auditoria .portal-card-title     { color: var(--green); }
+.card-tercerizacion .portal-card-title { color: var(--purple); }
+
+.portal-card-desc {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.portal-card-stat {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 14px;
+}
+
+.portal-cta {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #ffffff;
+  transition: filter 0.15s ease;
+}
+
+.card-produccion .portal-cta    { background: var(--orange); }
+.card-auditoria .portal-cta     { background: var(--green); }
+.card-tercerizacion .portal-cta { background: var(--purple); }
+
+.portal-card:hover .portal-cta {
+  filter: brightness(1.08);
+}
+
+.menu-footer {
+  position: relative;
+  z-index: 3;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 28px 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.menu-updated-box {
+  text-align: right;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.menu-updated-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.menu-updated-value {
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+@media (max-width: 860px) {
+  .menu-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 390px;
+  }
+  .menu-footer {
+    justify-content: center;
+  }
+  .menu-updated-box {
+    text-align: center;
+    background: rgba(11, 36, 143, 0.78);
+    padding: 8px 16px;
+    border-radius: 10px;
+  }
+}
