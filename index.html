@@ -3,232 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Ejecutivo - Tercerización Oficina de Seguros HMA</title>
+  <title>Dashboard - Oficina de Seguros HMA</title>
   <link rel="icon" type="image/png" href="assets/logo-hma.png" />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
-          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
+  <link rel="stylesheet" href="menu.css?v=1" />
 </head>
 <body>
-  <div class="bg-layer" aria-hidden="true"></div>
+  <!-- Fondo hospital + ondas azules institucionales -->
+  <div class="menu-bg-photo" aria-hidden="true"></div>
+  <svg class="menu-bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="waveTopLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0b248f" />
+        <stop offset="100%" stop-color="#1d4ed8" />
+      </linearGradient>
+      <linearGradient id="waveBottomRight" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#0b248f" />
+        <stop offset="60%" stop-color="#1d4ed8" />
+        <stop offset="100%" stop-color="#3b82f6" />
+      </linearGradient>
+    </defs>
+    <!-- Banda curva superior izquierda -->
+    <path d="M0,0 L430,0 C240,80 110,200 0,370 Z" fill="url(#waveTopLeft)" opacity="0.96" />
+    <path d="M0,255 C120,130 265,48 470,0 L505,0 C295,62 145,160 0,315 Z" fill="#ffffff" opacity="0.72" />
+    <!-- Ondas suaves inferiores -->
+    <path d="M0,840 C360,720 820,760 1160,550 C1285,472 1375,380 1440,300 L1440,900 L0,900 Z" fill="url(#waveBottomRight)" opacity="0.93" />
+    <path d="M0,865 C380,745 840,785 1190,575 C1310,502 1385,420 1440,350 L1440,395 C1375,465 1295,542 1175,612 C825,818 375,775 0,885 Z" fill="#60a5fa" opacity="0.55" />
+    <path d="M0,815 C365,695 815,738 1150,530 C1275,452 1370,360 1440,280" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.65" />
+    <path d="M0,828 C372,708 820,750 1158,542 C1282,464 1374,375 1440,295" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45" />
+  </svg>
 
-  <div class="dashboard-shell">
-    <!-- ENCABEZADO + FILTROS -->
-    <header class="top-header">
-      <div class="brand-block">
-        <img src="assets/logo-hma.png" alt="Logo Hospital María Auxiliadora" class="brand-logo" />
-        <div class="brand-text">
-          <h1>DASHBOARD EJECUTIVO - TERCERIZACIÓN OFICINA DE SEGUROS HMA</h1>
-          <div class="meta-bar">
-            <span class="meta-pill" id="meta-updated">Cargando datos...</span>
-            <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
-            <button type="button" class="btn-reset hidden" id="btn-reset-filters" title="Limpiar todos los filtros">
-              ✕ Limpiar filtros
-            </button>
-          </div>
-        </div>
-      </div>
+  <!-- Hexágonos decorativos de analítica médica arriba a la derecha -->
+  <div class="menu-hex-art" aria-hidden="true">
+    <svg viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#2563eb" stroke-width="1.4" opacity="0.28">
+        <polygon points="160,14 202,38 202,86 160,110 118,86 118,38" fill="#dbeafe" fill-opacity="0.35" />
+        <polygon points="244,62 286,86 286,134 244,158 202,134 202,86" fill="#dbeafe" fill-opacity="0.3" />
+        <polygon points="160,110 202,134 202,182 160,206 118,182 118,134" fill="#dbeafe" fill-opacity="0.3" />
+        <polygon points="76,62 118,86 118,134 76,158 34,134 34,86" fill="#dbeafe" fill-opacity="0.28" />
+        <polygon points="244,158 286,182 286,230 244,254 202,230 202,182" fill="#dbeafe" fill-opacity="0.22" />
+      </g>
+      <g stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.48">
+        <!-- Escudo salud -->
+        <path d="M160 40 L176 47 V63 C176 74 168 82 160 86 C152 82 144 74 144 63 V47 Z" />
+        <path d="M160 54 V70 M152 62 H168" />
+        <!-- Pulso -->
+        <path d="M140 158 H149 L154 146 L161 170 L167 154 L171 158 H180" />
+        <!-- Barras -->
+        <rect x="230" y="114" width="6" height="14" rx="1" fill="#1d4ed8" />
+        <rect x="241" y="106" width="6" height="22" rx="1" fill="#1d4ed8" />
+        <rect x="252" y="98" width="6" height="30" rx="1" fill="#1d4ed8" />
+      </g>
+    </svg>
+  </div>
 
-      <div class="slicers-bar" role="region" aria-label="Filtros principales">
-        <!-- Slicer Empresa -->
-        <div class="slicer-card" data-slicer="empresa">
-          <div class="slicer-label">Empresa</div>
-          <button type="button" class="slicer-trigger" id="trigger-empresa" aria-expanded="false">
-            <span class="slicer-value" id="value-empresa">Todas</span>
-            <span class="slicer-caret">▾</span>
-          </button>
-          <div class="slicer-popover hidden" id="popover-empresa">
-            <input type="text" class="slicer-search" id="search-empresa" placeholder="Buscar empresa..." />
-            <label class="slicer-option slicer-select-all">
-              <input type="checkbox" id="all-empresa" checked />
-              <span>Seleccionar todo</span>
-            </label>
-            <div class="slicer-options-list" id="list-empresa"></div>
-          </div>
-        </div>
-
-        <!-- Slicer Estado -->
-        <div class="slicer-card" data-slicer="estado">
-          <div class="slicer-label">Estado</div>
-          <button type="button" class="slicer-trigger" id="trigger-estado" aria-expanded="false">
-            <span class="slicer-value" id="value-estado">Todos</span>
-            <span class="slicer-caret">▾</span>
-          </button>
-          <div class="slicer-popover hidden" id="popover-estado">
-            <label class="slicer-option slicer-select-all">
-              <input type="checkbox" id="all-estado" checked />
-              <span>Seleccionar todo</span>
-            </label>
-            <div class="slicer-options-list" id="list-estado"></div>
-          </div>
-        </div>
-
-        <!-- Slicer TipoSeguro -->
-        <div class="slicer-card" data-slicer="tipoSeguro">
-          <div class="slicer-label">TipoSeguro</div>
-          <button type="button" class="slicer-trigger" id="trigger-tipoSeguro" aria-expanded="false">
-            <span class="slicer-value" id="value-tipoSeguro">Todos</span>
-            <span class="slicer-caret">▾</span>
-          </button>
-          <div class="slicer-popover hidden" id="popover-tipoSeguro">
-            <label class="slicer-option slicer-select-all">
-              <input type="checkbox" id="all-tipoSeguro" checked />
-              <span>Seleccionar todo</span>
-            </label>
-            <div class="slicer-options-list" id="list-tipoSeguro"></div>
-          </div>
-        </div>
-
-        <!-- Slicer Fecha -->
-        <div class="slicer-card slicer-date-card">
-          <div class="slicer-label">Fecha</div>
-          <div class="date-inputs-row">
-            <input type="date" id="date-from" class="date-input" aria-label="Fecha desde" />
-            <span class="date-sep">–</span>
-            <input type="date" id="date-to" class="date-input" aria-label="Fecha hasta" />
-          </div>
-          <div class="range-slider-wrap">
-            <div class="range-track-bg"></div>
-            <div class="range-track-fill" id="range-track-fill"></div>
-            <input type="range" id="range-min" class="range-thumb" min="0" max="100" value="0" aria-label="Rango fecha inicio" />
-            <input type="range" id="range-max" class="range-thumb" min="0" max="100" value="100" aria-label="Rango fecha fin" />
-          </div>
-        </div>
+  <main class="menu-shell">
+    <!-- Encabezado central igual a Menu Dashboard.png -->
+    <header class="menu-hero">
+      <h1 class="menu-title">DASHBOARD</h1>
+      <p class="menu-subtitle">OFICINA DE SEGUROS HMA</p>
+      <div class="menu-logo-ring">
+        <img src="assets/logo-hma.png" alt="Logo Hospital María Auxiliadora" class="menu-logo" />
       </div>
     </header>
 
-    <!-- TARJETAS KPI -->
-    <section class="kpi-grid" aria-label="Indicadores clave">
-      <article class="kpi-card">
-        <div class="kpi-icon-wrap">
-          <img src="assets/icon-cantidad.png" alt="" class="kpi-icon" />
+    <!-- Tarjetas de acceso a los 3 Dashboards -->
+    <section class="menu-cards-grid" aria-label="Dashboards disponibles">
+      <!-- 1. PRODUCCIÓN -->
+      <a href="produccion.html" class="portal-card card-produccion">
+        <div class="portal-icon-circle icon-orange">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="11" y="25" width="6" height="12" rx="1.8" fill="#ffffff" />
+            <rect x="21" y="18" width="6" height="19" rx="1.8" fill="#ffffff" />
+            <rect x="31" y="11" width="6" height="26" rx="1.8" fill="#ffffff" />
+          </svg>
         </div>
-        <div class="kpi-content">
-          <div class="kpi-label">Atenciones</div>
-          <div class="kpi-value" id="kpi-atenciones">0</div>
-        </div>
-      </article>
+        <h2 class="portal-card-title">PRODUCCIÓN</h2>
+        <p class="portal-card-desc">Producción valorizada, recaudación mensual y tasa de observados.</p>
+        <div class="portal-card-stat" id="stat-produccion">Cargando...</div>
+        <span class="portal-cta">Abrir Dashboard →</span>
+      </a>
 
-      <article class="kpi-card">
-        <div class="kpi-icon-wrap">
-          <img src="assets/icon-monto.png" alt="" class="kpi-icon" />
+      <!-- 2. AUDITORÍA -->
+      <a href="auditoria.html" class="portal-card card-auditoria">
+        <div class="portal-icon-circle icon-green">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="13" y="10" width="20" height="26" rx="3" stroke="#ffffff" stroke-width="2.6" />
+            <path d="M18 18 H28 M18 24 H28 M18 30 H23" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="33" cy="33" r="7" fill="#059669" stroke="#ffffff" stroke-width="2.4" />
+            <path d="M30 33 L32.2 35.2 L36.2 31" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
-        <div class="kpi-content">
-          <div class="kpi-label">Monto Registrado (S/)</div>
-          <div class="kpi-value" id="kpi-monto">S/ 0.00</div>
-        </div>
-      </article>
+        <h2 class="portal-card-title">AUDITORÍA</h2>
+        <p class="portal-card-desc">Seguimiento, control y cumplimiento de atenciones en plataforma.</p>
+        <div class="portal-card-stat" id="stat-auditoria">Cargando...</div>
+        <span class="portal-cta">Abrir Dashboard →</span>
+      </a>
 
-      <article class="kpi-card">
-        <div class="kpi-icon-wrap">
-          <img src="assets/icon-empresas.png" alt="" class="kpi-icon" />
+      <!-- 3. TERCERIZACIÓN -->
+      <a href="tercerizacion.html" class="portal-card card-tercerizacion">
+        <div class="portal-icon-circle icon-purple">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <ellipse cx="21" cy="16" rx="9" ry="4" stroke="#ffffff" stroke-width="2.5" />
+            <path d="M12 16 V23 C12 25.2 16 27 21 27 C26 27 30 25.2 30 23 V16" stroke="#ffffff" stroke-width="2.5" />
+            <path d="M12 23 V30 C12 32.2 16 34 21 34" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="31" cy="31" r="7.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2.4" />
+            <text x="31" y="34.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">S/</text>
+          </svg>
         </div>
-        <div class="kpi-content">
-          <div class="kpi-label">Empresas Proveedoras</div>
-          <div class="kpi-value" id="kpi-empresas">0</div>
-        </div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-icon-wrap">
-          <img src="assets/icon-pacientes.png" alt="" class="kpi-icon" />
-        </div>
-        <div class="kpi-content">
-          <div class="kpi-label">Pacientes Únicos</div>
-          <div class="kpi-value" id="kpi-pacientes">0</div>
-        </div>
-      </article>
+        <h2 class="portal-card-title">TERCERIZACIÓN</h2>
+        <p class="portal-card-desc">Control de empresas proveedoras, procedimientos y montos tercerizados.</p>
+        <div class="portal-card-stat" id="stat-tercerizacion">Cargando...</div>
+        <span class="portal-cta">Abrir Dashboard →</span>
+      </a>
     </section>
+  </main>
 
-    <!-- CONTENIDO PRINCIPAL (2 COLUMNAS COMO POWER BI) -->
-    <main class="main-grid">
-      <!-- COLUMNA IZQUIERDA -->
-      <div class="col-left">
-        <!-- Gráfico Tendencia Mensual -->
-        <section class="visual-card chart-trend-card">
-          <div class="visual-header">
-            <h2>Tendencia Mensual de Montos</h2>
-            <div class="visual-actions">
-              <div class="segmented" role="group" aria-label="Nivel de agrupación temporal">
-                <button type="button" class="seg-btn active" data-granularity="month">Año / Mes</button>
-                <button type="button" class="seg-btn" data-granularity="year">Solo Año</button>
-              </div>
-            </div>
-          </div>
-          <div class="chart-box" id="chart-trend"></div>
-        </section>
+  <footer class="menu-footer">
+    <div class="menu-updated-box">
+      <div class="menu-updated-label">Datos actualizados al</div>
+      <div class="menu-updated-value" id="menu-updated-at">—</div>
+    </div>
+  </footer>
 
-        <!-- Tabla Detallada -->
-        <section class="visual-card table-card">
-          <div class="visual-header table-toolbar">
-            <h2>Detalle de Atenciones <span class="table-count-badge" id="table-count-badge">0</span></h2>
-            <div class="table-controls">
-              <input type="search" id="table-search" class="table-search" placeholder="Buscar paciente, factura, DNI..." />
-              <button type="button" id="btn-export-csv" class="btn-export" title="Descargar datos filtrados en CSV">
-                ⬇ Exportar CSV
-              </button>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table class="data-table" id="detail-table">
-              <thead>
-                <tr>
-                  <th data-sort="anio" class="sortable col-num">Año <span class="sort-ind"></span></th>
-                  <th data-sort="mesNum" class="sortable">Mes <span class="sort-ind"></span></th>
-                  <th data-sort="factura" class="sortable">Factura <span class="sort-ind"></span></th>
-                  <th data-sort="paciente" class="sortable">Paciente <span class="sort-ind"></span></th>
-                  <th data-sort="monto" class="sortable col-num active-sort">Monto <span class="sort-ind">▼</span></th>
-                  <th data-sort="estado" class="sortable col-estado">Estado <span class="sort-ind"></span></th>
-                </tr>
-              </thead>
-              <tbody id="table-body">
-                <tr><td colspan="6" class="empty-cell">Cargando registros...</td></tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="4" class="total-label">Total</td>
-                  <td class="col-num total-amount" id="table-total-monto">S/ 0.00</td>
-                  <td class="col-estado total-count" id="table-total-rows">0 reg.</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <!-- COLUMNA DERECHA -->
-      <div class="col-right">
-        <!-- Montos por Empresa -->
-        <section class="visual-card chart-side-card">
-          <div class="visual-header">
-            <h2>Montos por Empresa</h2>
-          </div>
-          <div class="chart-box" id="chart-empresas"></div>
-        </section>
-
-        <!-- Atenciones por Estado -->
-        <section class="visual-card chart-side-card">
-          <div class="visual-header">
-            <h2>Atenciones por Estado</h2>
-          </div>
-          <div class="chart-box" id="chart-estados"></div>
-        </section>
-
-        <!-- Procedimientos por Cantidad -->
-        <section class="visual-card chart-side-card">
-          <div class="visual-header">
-            <h2>Procedimientos por Cantidad</h2>
-            <span class="visual-hint" id="proc-total-badge"></span>
-          </div>
-          <div class="chart-box" id="chart-procedimientos"></div>
-        </section>
-      </div>
-    </main>
-
-    <!-- AVISO DE ERROR SI FALLA CARGA -->
-    <div class="error-banner hidden" id="error-banner" role="alert"></div>
-  </div>
-
-  <script src="app.js?v=2"></script>
+  <script src="menu.js?v=1"></script>
 </body>
 </html>
