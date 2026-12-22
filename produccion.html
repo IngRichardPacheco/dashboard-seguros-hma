@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analítico de Producción - Oficina de Seguros HMA</title>
+  <link rel="icon" type="image/png" href="assets/logo-hma.png" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <div class="dashboard-shell">
+    <!-- ENCABEZADO + FILTROS -->
+    <header class="top-header">
+      <div class="brand-block">
+        <img src="assets/logo-hma.png" alt="Logo Hospital María Auxiliadora" class="brand-logo" />
+        <div class="brand-text">
+          <h1 id="page-main-title">DASHBOARD ANALÍTICO DE PRODUCCIÓN - OFICINA DE SEGUROS HMA</h1>
+          <div class="meta-bar">
+            <a href="index.html" class="btn-menu-back">← Menú Principal</a>
+            <span class="meta-pill" id="meta-updated">Cargando datos...</span>
+            <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
+            <button type="button" class="btn-reset hidden" id="btn-reset-filters">✕ Limpiar filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slicers-bar slicers-bar-3" id="prod-slicers" role="region" aria-label="Filtros de Producción">
+        <!-- TipoAtencion -->
+        <div class="slicer-card" data-slicer="tipo">
+          <div class="slicer-label">Tipo de Atención</div>
+          <button type="button" class="slicer-trigger" id="trigger-tipo" aria-expanded="false">
+            <span class="slicer-value" id="value-tipo">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-tipo">
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-tipo" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-tipo"></div>
+          </div>
+        </div>
+
+        <!-- AuditorPlataforma -->
+        <div class="slicer-card" data-slicer="auditor">
+          <div class="slicer-label">Auditor Plataforma</div>
+          <button type="button" class="slicer-trigger" id="trigger-auditor" aria-expanded="false">
+            <span class="slicer-value" id="value-auditor">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-auditor">
+            <input type="text" class="slicer-search" id="search-auditor" placeholder="Buscar auditor..." />
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-auditor" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-auditor"></div>
+          </div>
+        </div>
+
+        <!-- Periodo Fecha -->
+        <div class="slicer-card slicer-date-card">
+          <div class="slicer-label">Periodo Producción (Año / Mes)</div>
+          <div class="date-inputs-row">
+            <input type="month" id="month-from" class="date-input" aria-label="Mes desde" />
+            <span class="date-sep">–</span>
+            <input type="month" id="month-to" class="date-input" aria-label="Mes hasta" />
+          </div>
+          <div class="year-pills" id="year-pills"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PESTAÑAS DE LAS 6 PAGINAS DEL POWER BI -->
+    <nav class="page-tabs-bar" role="tablist" aria-label="Vistas del Dashboard de Producción">
+      <button type="button" class="page-tab-btn active" data-tab="resumen" role="tab">1. Producción</button>
+      <button type="button" class="page-tab-btn" data-tab="tipo-anio" role="tab">2. Tipo Atención por Año</button>
+      <button type="button" class="page-tab-btn" data-tab="tipo-mes" role="tab">3. Tipo Atención Año y Mes</button>
+      <button type="button" class="page-tab-btn" data-tab="anio" role="tab">4. Atención por Año</button>
+      <button type="button" class="page-tab-btn" data-tab="comparativo" role="tab">5. Comparativo Año y Mes</button>
+      <button type="button" class="page-tab-btn" data-tab="observados" role="tab">6. Atenciones vs Observados</button>
+    </nav>
+
+    <!-- ======================================================
+         TAB 1: PRODUCCION (PAGINA PRINCIPAL)
+         ====================================================== -->
+    <section class="tab-panel" id="tab-resumen">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-cantidad.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Atenciones</div>
+            <div class="kpi-value" id="kpi-atenciones">0</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-ganancias.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Recaudación (S/)</div>
+            <div class="kpi-value" id="kpi-recaudacion">S/ 0.00</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-pacientes.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Auditores Plataforma</div>
+            <div class="kpi-value" id="kpi-auditores">0</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-monto.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Promedio por Atención</div>
+            <div class="kpi-value" id="kpi-ticket">S/ 0.00</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="prod-main-grid">
+        <!-- Columna Izquierda: Donas TipoAtencion -->
+        <div class="prod-col-side">
+          <article class="visual-card prod-donut">
+            <div class="visual-header"><h2>Atenciones por Tipo de Atención</h2></div>
+            <div class="chart-box" id="chart-p1-donut-atenc"></div>
+          </article>
+          <article class="visual-card prod-donut">
+            <div class="visual-header"><h2>Recaudación por Tipo de Atención</h2></div>
+            <div class="chart-box" id="chart-p1-donut-rec"></div>
+          </article>
+        </div>
+
+        <!-- Columna Derecha: 2 Lineas + 2 Barras por Auditor -->
+        <div class="prod-col-main">
+          <article class="visual-card chart-wide-line">
+            <div class="visual-header"><h2>Evolución Mensual de Atenciones</h2></div>
+            <div class="chart-box" id="chart-p1-line-atenc"></div>
+          </article>
+          <article class="visual-card chart-wide-line">
+            <div class="visual-header"><h2>Evolución Mensual de Recaudación (S/)</h2></div>
+            <div class="chart-box" id="chart-p1-line-rec"></div>
+          </article>
+          <div class="prod-bars-row">
+            <article class="visual-card prod-bar-card">
+              <div class="visual-header"><h2>Atenciones por Auditor</h2></div>
+              <div class="chart-box" id="chart-p1-bar-atenc"></div>
+            </article>
+            <article class="visual-card prod-bar-card">
+              <div class="visual-header"><h2>Recaudación por Auditor (S/)</h2></div>
+              <div class="chart-box" id="chart-p1-bar-rec"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 2: TIPO ATENCION POR AÑO
+         ====================================================== -->
+    <section class="tab-panel hidden" id="tab-tipo-anio">
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Atenciones por Año y Tipo de Atención</h2></div>
+          <div class="chart-box" id="chart-p2-atenc"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Resumen Anual - Atenciones</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Atenciones</th></tr></thead>
+              <tbody id="tbl-p2-atenc"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p2-atenc">0</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Recaudación (S/) por Año y Tipo de Atención</h2></div>
+          <div class="chart-box" id="chart-p2-rec"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Resumen Anual - Recaudación</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Recaudación</th></tr></thead>
+              <tbody id="tbl-p2-rec"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p2-rec">S/ 0.00</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 3: TIPO ATENCION POR AÑO Y MES
+         ====================================================== -->
+    <section class="tab-panel hidden" id="tab-tipo-mes">
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Atenciones por Año, Mes y Tipo de Atención</h2></div>
+          <div class="chart-box" id="chart-p3-atenc"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Año y Tipo - Atenciones</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th>Tipo</th><th class="col-num">Atenciones</th></tr></thead>
+              <tbody id="tbl-p3-atenc"></tbody>
+              <tfoot><tr><td colspan="2">Total</td><td class="col-num" id="tot-p3-atenc">0</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Recaudación (S/) por Año, Mes y Tipo de Atención</h2></div>
+          <div class="chart-box" id="chart-p3-rec"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Año y Tipo - Recaudación</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th>Tipo</th><th class="col-num">Recaudación</th></tr></thead>
+              <tbody id="tbl-p3-rec"></tbody>
+              <tfoot><tr><td colspan="2">Total</td><td class="col-num" id="tot-p3-rec">S/ 0.00</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 4: ATENCION POR AÑO
+         ====================================================== -->
+    <section class="tab-panel hidden" id="tab-anio">
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Atenciones Totales por Año</h2></div>
+          <div class="chart-box" id="chart-p4-atenc"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Tabla Anual - Atenciones</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Atenciones</th></tr></thead>
+              <tbody id="tbl-p4-atenc"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p4-atenc">0</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Recaudación Total (S/) por Año</h2></div>
+          <div class="chart-box" id="chart-p4-rec"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Tabla Anual - Recaudación</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Recaudación</th></tr></thead>
+              <tbody id="tbl-p4-rec"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p4-rec">S/ 0.00</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 5: COMPARATIVO POR AÑO Y MES
+         ====================================================== -->
+    <section class="tab-panel hidden" id="tab-comparativo">
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Comparativo Mensual de Atenciones por Año</h2></div>
+          <div class="chart-box" id="chart-p5-atenc"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Total Anual - Atenciones</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Atenciones</th></tr></thead>
+              <tbody id="tbl-p5-atenc"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p5-atenc">0</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="chart-table-row">
+        <article class="visual-card">
+          <div class="visual-header"><h2>Comparativo Mensual de Recaudación (S/) por Año</h2></div>
+          <div class="chart-box" id="chart-p5-rec"></div>
+        </article>
+        <article class="visual-card">
+          <div class="visual-header"><h2>Total Anual - Recaudación</h2></div>
+          <div class="table-scroll table-scroll-compact">
+            <table class="data-table">
+              <thead><tr><th>Año</th><th class="col-num">Recaudación</th></tr></thead>
+              <tbody id="tbl-p5-rec"></tbody>
+              <tfoot><tr><td>Total</td><td class="col-num" id="tot-p5-rec">S/ 0.00</td></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 6: ATENCIONES VS OBSERVADOS
+         ====================================================== -->
+    <section class="tab-panel hidden" id="tab-observados">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-cantidad.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Total Atenciones</div>
+            <div class="kpi-value" id="obs-kpi-total">0</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-pacientes.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Atenciones Válidas</div>
+            <div class="kpi-value" id="obs-kpi-validas">0</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-empresas.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Total Observadas</div>
+            <div class="kpi-value" id="obs-kpi-obs">0</div>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon-wrap"><img src="assets/icon-monto.png" alt="" class="kpi-icon" /></div>
+          <div class="kpi-content">
+            <div class="kpi-label">% Tasa Observación</div>
+            <div class="kpi-value" id="obs-kpi-tasa">0.00%</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="obs-main-grid">
+        <div class="obs-left">
+          <article class="visual-card obs-chart-tall">
+            <div class="visual-header"><h2>Evolución Mensual: Atenciones Válidas vs Observadas</h2></div>
+            <div class="chart-box" id="chart-obs-combo"></div>
+          </article>
+          <article class="visual-card obs-chart-tall">
+            <div class="visual-header"><h2>Evolución Mensual: % Tasa de Observación</h2></div>
+            <div class="chart-box" id="chart-obs-tasa"></div>
+          </article>
+        </div>
+
+        <div class="obs-right">
+          <article class="visual-card obs-chart-stack">
+            <div class="visual-header"><h2>Proporción Válidas vs Observadas por Año (100%)</h2></div>
+            <div class="chart-box" id="chart-obs-stack"></div>
+          </article>
+          <article class="visual-card">
+            <div class="visual-header">
+              <h2>Detalle Mensual Valorización vs Observados</h2>
+              <button type="button" id="btn-export-obs" class="btn-export">⬇ Exportar CSV</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">Año</th>
+                    <th>Mes</th>
+                    <th class="col-num">Total Atenc.</th>
+                    <th class="col-num">Observadas</th>
+                    <th class="col-num">% Tasa</th>
+                    <th class="col-num">Monto Obs.</th>
+                    <th class="col-num">Val. Neta</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-obs-body"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2">Total</td>
+                    <td class="col-num" id="obs-tot-atenc">0</td>
+                    <td class="col-num" id="obs-tot-obs">0</td>
+                    <td class="col-num" id="obs-tot-tasa">0.00%</td>
+                    <td class="col-num" id="obs-tot-mobs">S/ 0.00</td>
+                    <td class="col-num" id="obs-tot-neta">S/ 0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="error-banner hidden" id="error-banner" role="alert"></div>
+  </div>
+
+  <script src="produccion.js?v=1"></script>
+</body>
+</html>
