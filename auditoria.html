@@ -141,18 +141,16 @@
 
       <article class="visual-card chart-tall">
         <div class="visual-header">
-          <h2>Atenciones Plataforma por Auditor</h2>
-          <div class="segmented" role="group" aria-label="Límite auditores">
-            <button type="button" class="seg-btn active" data-aud-limit="15">Top 15</button>
-            <button type="button" class="seg-btn" data-aud-limit="0">Todos</button>
-          </div>
+          <h2>Atenciones Plataforma por Auditor <span class="visual-hint" id="count-aud-auditor"></span></h2>
+          <span class="visual-hint">Desplaza para ver todos</span>
         </div>
         <div class="chart-box" id="chart-aud-auditor"></div>
       </article>
 
       <article class="visual-card chart-tall">
         <div class="visual-header">
-          <h2>Atenciones Plataforma por Prestación</h2>
+          <h2>Atenciones Plataforma por Prestación <span class="visual-hint" id="count-aud-prestacion"></span></h2>
+          <span class="visual-hint">Desplaza para ver todas</span>
         </div>
         <div class="chart-box" id="chart-aud-prestacion"></div>
       </article>
@@ -161,6 +159,6 @@
     <div class="error-banner hidden" id="error-banner" role="alert"></div>
   </div>
 
-  <script src="auditoria.js?v=1"></script>
+  <script src="auditoria.js?v=2"></script>
 </body>
 </html>
