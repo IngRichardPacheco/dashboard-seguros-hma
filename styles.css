@@ -668,12 +668,218 @@ body {
   font-weight: 600;
 }
 
+/* ============ NAVEGACION MENU Y TABS ============ */
+.btn-menu-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  background: var(--blue-hma);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  transition: background 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-menu-back:hover {
+  background: var(--blue-hma-dark);
+  transform: translateX(-1px);
+}
+
+.page-tabs-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  box-shadow: var(--shadow);
+}
+
+.page-tab-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.page-tab-btn:hover {
+  border-color: var(--cyan);
+  color: var(--text-main);
+}
+
+.page-tab-btn.active {
+  background: var(--blue-hma);
+  border-color: var(--blue-hma);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(7, 46, 202, 0.25);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Quick year pills in date slicer */
+.year-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.year-pill {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.year-pill:hover {
+  border-color: var(--cyan);
+  color: var(--text-main);
+}
+
+.year-pill.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+/* ============ LAYOUTS AUDITORIA Y PRODUCCION ============ */
+.slicers-bar-3 {
+  grid-template-columns: 1fr 1.25fr 1.45fr;
+}
+
+.aud-bottom-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(300px, 1.1fr) minmax(300px, 1.15fr);
+  gap: 10px;
+}
+
+.chart-tall .chart-box {
+  height: 360px;
+  width: 100%;
+}
+
+.chart-wide-line .chart-box {
+  height: 235px;
+  width: 100%;
+}
+
+.prod-main-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(270px, 0.85fr) minmax(0, 2.25fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.prod-col-side,
+.prod-col-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.prod-bars-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.prod-donut .chart-box {
+  height: 245px;
+  width: 100%;
+}
+
+.prod-bar-card .chart-box {
+  height: 300px;
+  width: 100%;
+}
+
+.chart-table-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 2.6fr) minmax(240px, 0.9fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.chart-table-row .chart-box {
+  height: 270px;
+  width: 100%;
+}
+
+.obs-main-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.obs-left,
+.obs-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.obs-chart-tall .chart-box {
+  height: 295px;
+  width: 100%;
+}
+
+.obs-chart-stack .chart-box {
+  height: 200px;
+  width: 100%;
+}
+
+.table-scroll-compact {
+  max-height: 270px;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1180px) {
   .top-header {
     grid-template-columns: 1fr;
   }
-  .main-grid {
+  .main-grid,
+  .aud-bottom-grid,
+  .prod-main-grid,
+  .prod-bars-row,
+  .chart-table-row,
+  .obs-main-grid {
     grid-template-columns: 1fr;
   }
   .chart-side-card .chart-box {
@@ -682,7 +888,8 @@ body {
 }
 
 @media (max-width: 780px) {
-  .slicers-bar {
+  .slicers-bar,
+  .slicers-bar-3 {
     grid-template-columns: 1fr 1fr;
   }
   .kpi-grid {
@@ -709,6 +916,7 @@ body {
 
 @media (max-width: 480px) {
   .slicers-bar,
+  .slicers-bar-3,
   .kpi-grid {
     grid-template-columns: 1fr;
   }
