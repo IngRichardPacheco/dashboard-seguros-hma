@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analítico de Auditoría - Oficina de Seguros HMA</title>
+  <link rel="icon" type="image/png" href="assets/logo-hma.png" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <div class="dashboard-shell">
+    <!-- ENCABEZADO + FILTROS -->
+    <header class="top-header">
+      <div class="brand-block">
+        <img src="assets/logo-hma.png" alt="Logo Hospital María Auxiliadora" class="brand-logo" />
+        <div class="brand-text">
+          <h1>DASHBOARD ANALÍTICO DE AUDITORÍA - OFICINA DE SEGUROS HMA</h1>
+          <div class="meta-bar">
+            <a href="index.html" class="btn-menu-back">← Menú Principal</a>
+            <span class="meta-pill" id="meta-updated">Cargando datos...</span>
+            <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
+            <button type="button" class="btn-reset hidden" id="btn-reset-filters">✕ Limpiar filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slicers-bar slicers-bar-3" role="region" aria-label="Filtros de Auditoría">
+        <!-- TipoAtencion -->
+        <div class="slicer-card" data-slicer="tipo">
+          <div class="slicer-label">Tipo de Atención</div>
+          <button type="button" class="slicer-trigger" id="trigger-tipo" aria-expanded="false">
+            <span class="slicer-value" id="value-tipo">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-tipo">
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-tipo" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-tipo"></div>
+          </div>
+        </div>
+
+        <!-- AuditorPlataforma -->
+        <div class="slicer-card" data-slicer="auditor">
+          <div class="slicer-label">Auditor Plataforma</div>
+          <button type="button" class="slicer-trigger" id="trigger-auditor" aria-expanded="false">
+            <span class="slicer-value" id="value-auditor">Todos</span>
+            <span class="slicer-caret">▾</span>
+          </button>
+          <div class="slicer-popover hidden" id="popover-auditor">
+            <input type="text" class="slicer-search" id="search-auditor" placeholder="Buscar auditor..." />
+            <label class="slicer-option slicer-select-all">
+              <input type="checkbox" id="all-auditor" checked />
+              <span>Seleccionar todo</span>
+            </label>
+            <div class="slicer-options-list" id="list-auditor"></div>
+          </div>
+        </div>
+
+        <!-- Periodo Fecha -->
+        <div class="slicer-card slicer-date-card">
+          <div class="slicer-label">Periodo (Año / Mes)</div>
+          <div class="date-inputs-row">
+            <input type="month" id="month-from" class="date-input" aria-label="Mes desde" />
+            <span class="date-sep">–</span>
+            <input type="month" id="month-to" class="date-input" aria-label="Mes hasta" />
+          </div>
+          <div class="year-pills" id="year-pills"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid" aria-label="Indicadores clave de Auditoría">
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-cantidad.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Atenciones Plataforma</div>
+          <div class="kpi-value" id="kpi-atenciones">0</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-pacientes.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Auditores Activos</div>
+          <div class="kpi-value" id="kpi-auditores">0</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-empresas.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Prestaciones Auditadas</div>
+          <div class="kpi-value" id="kpi-prestaciones">0</div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <img src="assets/icon-ganancias.png" alt="" class="kpi-icon" />
+        </div>
+        <div class="kpi-content">
+          <div class="kpi-label">Promedio Mensual</div>
+          <div class="kpi-value" id="kpi-promedio">0</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- GRAFICO DE TENDENCIA MENSUAL -->
+    <section class="visual-card chart-wide-line">
+      <div class="visual-header">
+        <h2>Evolución Mensual de Atenciones Plataforma</h2>
+        <div class="segmented" role="group" aria-label="Agrupación temporal">
+          <button type="button" class="seg-btn active" data-granularity="month">Año / Mes</button>
+          <button type="button" class="seg-btn" data-granularity="year">Solo Año</button>
+        </div>
+      </div>
+      <div class="chart-box" id="chart-aud-trend"></div>
+    </section>
+
+    <!-- 3 GRAFICOS INFERIORES COMO POWER BI -->
+    <section class="aud-bottom-grid">
+      <article class="visual-card chart-tall">
+        <div class="visual-header">
+          <h2>Atenciones por Tipo de Atención</h2>
+        </div>
+        <div class="chart-box" id="chart-aud-tipo"></div>
+      </article>
+
+      <article class="visual-card chart-tall">
+        <div class="visual-header">
+          <h2>Atenciones Plataforma por Auditor</h2>
+          <div class="segmented" role="group" aria-label="Límite auditores">
+            <button type="button" class="seg-btn active" data-aud-limit="15">Top 15</button>
+            <button type="button" class="seg-btn" data-aud-limit="0">Todos</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-aud-auditor"></div>
+      </article>
+
+      <article class="visual-card chart-tall">
+        <div class="visual-header">
+          <h2>Atenciones Plataforma por Prestación</h2>
+        </div>
+        <div class="chart-box" id="chart-aud-prestacion"></div>
+      </article>
+    </section>
+
+    <div class="error-banner hidden" id="error-banner" role="alert"></div>
+  </div>
+
+  <script src="auditoria.js?v=1"></script>
+</body>
+</html>
