@@ -710,6 +710,12 @@
       setupDateControls();
 
       document.getElementById("btn-reset-filters").addEventListener("click", resetFilters);
+      const pdfBtn = document.getElementById("btn-export-pdf");
+      if (pdfBtn) {
+        pdfBtn.addEventListener("click", () => {
+          window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Auditoría");
+        });
+      }
       document.querySelectorAll("[data-granularity]").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("[data-granularity]").forEach((b) => b.classList.remove("active"));
