@@ -679,10 +679,22 @@
         const key = `${r.ym}|${state.dims.tipos[r.t]}`;
         map.set(key, (map.get(key) || 0) + r[metric]);
       }
+      const rotateLabels = yms.length * tipos.length > 14;
       const series = tipos.map((t, i) => ({
         name: t,
         type: "bar",
         itemStyle: { color: SERIES_COLORS[i % SERIES_COLORS.length], borderRadius: [2, 2, 0, 0] },
+        label: {
+          show: true,
+          position: "top",
+          rotate: rotateLabels ? 90 : 0,
+          align: rotateLabels ? "left" : "center",
+          verticalAlign: "middle",
+          distance: rotateLabels ? 5 : 4,
+          fontSize: 8.5,
+          color: "#1e293b",
+          formatter: (p) => (p.value ? formatCompact(p.value) : "")
+        },
         data: yms.map((ym) => {
           const val = map.get(`${ym}|${t}`) || 0;
           return isMoney ? Number(val.toFixed(2)) : val;
@@ -696,7 +708,7 @@
           valueFormatter: (v) => (isMoney ? formatSoles(v) : fmtInt.format(v))
         },
         legend: { top: 2, textStyle: { fontSize: 11 } },
-        grid: { top: 34, right: 16, bottom: 36, left: 60 },
+        grid: { top: rotateLabels ? 58 : 38, right: 16, bottom: 36, left: 60 },
         xAxis: { type: "category", data: xLabels, axisLabel: { fontSize: 9.5 } },
         yAxis: { type: "value", axisLabel: { fontSize: 10, formatter: (v) => formatCompact(v) } },
         series
@@ -806,10 +818,22 @@
     }
 
     const renderComp = (id, metric, isMoney) => {
+      const rotateLabels = yrs.length >= 2;
       const series = yrs.map((y, i) => ({
         name: String(y),
         type: "bar",
         itemStyle: { color: SERIES_COLORS[i % SERIES_COLORS.length], borderRadius: [2, 2, 0, 0] },
+        label: {
+          show: true,
+          position: "top",
+          rotate: rotateLabels ? 90 : 0,
+          align: rotateLabels ? "left" : "center",
+          verticalAlign: "middle",
+          distance: rotateLabels ? 5 : 4,
+          fontSize: 8.5,
+          color: "#1e293b",
+          formatter: (p) => (p.value ? formatCompact(p.value) : "")
+        },
         data: Array.from({ length: 12 }, (_, idx) => {
           const val = (map.get(`${y}|${idx + 1}`) || { cnt: 0, rec: 0 })[metric];
           return isMoney ? Number(val.toFixed(2)) : val;
@@ -823,7 +847,7 @@
           valueFormatter: (v) => (isMoney ? formatSoles(v) : fmtInt.format(v))
         },
         legend: { top: 2, textStyle: { fontSize: 11 } },
-        grid: { top: 34, right: 16, bottom: 28, left: 60 },
+        grid: { top: rotateLabels ? 58 : 38, right: 16, bottom: 28, left: 60 },
         xAxis: { type: "category", data: MONTH_SHORT },
         yAxis: { type: "value", axisLabel: { fontSize: 10, formatter: (v) => formatCompact(v) } },
         series
@@ -1091,7 +1115,12 @@
       setupTabs();
 
       document.getElementById("btn-reset-filters").addEventListener("click", resetFilters);
-      document.getElementById("btn-export-obs").addEventListener("click", exportObsCsv);
+      const pdfBtn = document.getElementById("btn-export-pdf");
+      if (pdfBtn) {
+        pdfBtn.addEventListener("click", () => {
+          window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Producción");
+        });
+      }
 
       renderActiveTab();
     } catch (err) {
