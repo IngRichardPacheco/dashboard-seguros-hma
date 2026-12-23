@@ -13,7 +13,12 @@
   const CYAN = "#2CBCD4";
   const BLUE = "#072ECA";
   const CYAN_DIM = "rgba(44, 188, 212, 0.28)";
-  const DONUT_COLORS = ["#072ECA", "#2CBCD4", "#10B981", "#F59E0B", "#8B5CF6"];
+  const DONUT_COLORS = ["#072ECA", "#2CBCD4", "#F97316", "#10B981", "#8B5CF6"];
+  const TIPO_COLOR_MAP = {
+    AMBU: "#072ECA",
+    EMER: "#2CBCD4",
+    HOSP: "#F97316"
+  };
 
   const fmtInt = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 0 });
 
@@ -519,7 +524,7 @@
         name,
         value: val,
         itemStyle: {
-          color: DONUT_COLORS[i % DONUT_COLORS.length],
+          color: TIPO_COLOR_MAP[name.toUpperCase()] || DONUT_COLORS[i % DONUT_COLORS.length],
           opacity: active && active !== name ? 0.32 : 1
         }
       }));
