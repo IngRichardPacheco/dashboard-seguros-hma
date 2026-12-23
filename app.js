@@ -490,9 +490,10 @@
       }
     }));
 
+    const rotateLabels = keys.length > 16;
     state.charts.trend.setOption({
       animationDuration: 300,
-      grid: { top: 24, right: 14, bottom: 38, left: 56 },
+      grid: { top: rotateLabels ? 52 : 28, right: 14, bottom: 38, left: 56 },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -535,11 +536,15 @@
           barMaxWidth: 36,
           data,
           label: {
-            show: keys.length <= 20,
+            show: true,
             position: "top",
-            fontSize: 9.5,
-            color: "#334155",
-            formatter: (p) => formatCompact(p.value)
+            rotate: rotateLabels ? 90 : 0,
+            align: rotateLabels ? "left" : "center",
+            verticalAlign: "middle",
+            distance: rotateLabels ? 5 : 4,
+            fontSize: 8.5,
+            color: "#1e293b",
+            formatter: (p) => (p.value ? formatCompact(p.value) : "")
           }
         }
       ]
@@ -900,7 +905,8 @@
       updateMetaBadges();
     });
 
-    document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCsv);
+    const exportCsvBtn = document.getElementById("btn-export-csv");
+    if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportFilteredCsv);
 
     document.querySelectorAll("#detail-table thead th.sortable").forEach((th) => {
       th.addEventListener("click", () => {
