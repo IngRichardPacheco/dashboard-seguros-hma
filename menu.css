@@ -176,22 +176,11 @@ body {
 .card-tercerizacion .portal-card-title { color: var(--purple); }
 
 .portal-card-desc {
-  margin: 0 0 16px;
+  margin: 0 0 22px;
   font-size: 13.5px;
   color: var(--text-muted);
   line-height: 1.45;
   flex: 1;
-}
-
-.portal-card-stat {
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 14px;
 }
 
 .portal-cta {
