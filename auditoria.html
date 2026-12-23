@@ -62,13 +62,19 @@
           </div>
         </div>
 
-        <!-- Periodo Fecha -->
+        <!-- Fecha Auditoría (Calendario diario) -->
         <div class="slicer-card slicer-date-card">
-          <div class="slicer-label">Periodo (Año / Mes)</div>
+          <div class="slicer-label">Fecha de Auditoría</div>
           <div class="date-inputs-row">
-            <input type="month" id="month-from" class="date-input" aria-label="Mes desde" />
+            <input type="date" id="date-from" class="date-input" aria-label="Fecha desde" />
             <span class="date-sep">–</span>
-            <input type="month" id="month-to" class="date-input" aria-label="Mes hasta" />
+            <input type="date" id="date-to" class="date-input" aria-label="Fecha hasta" />
+          </div>
+          <div class="range-slider-wrap">
+            <div class="range-track-bg"></div>
+            <div class="range-track-fill" id="range-track-fill"></div>
+            <input type="range" id="range-min" class="range-thumb" min="0" max="100" value="0" aria-label="Rango fecha inicio" />
+            <input type="range" id="range-max" class="range-thumb" min="0" max="100" value="100" aria-label="Rango fecha fin" />
           </div>
           <div class="year-pills" id="year-pills"></div>
         </div>
@@ -123,6 +129,7 @@
       <div class="visual-header">
         <h2>Evolución Mensual de Atenciones Plataforma</h2>
         <div class="segmented" role="group" aria-label="Agrupación temporal">
+          <button type="button" class="seg-btn" data-granularity="day">Día</button>
           <button type="button" class="seg-btn active" data-granularity="month">Año / Mes</button>
           <button type="button" class="seg-btn" data-granularity="year">Solo Año</button>
         </div>
@@ -159,6 +166,6 @@
     <div class="error-banner hidden" id="error-banner" role="alert"></div>
   </div>
 
-  <script src="auditoria.js?v=2"></script>
+  <script src="auditoria.js?v=3"></script>
 </body>
 </html>
