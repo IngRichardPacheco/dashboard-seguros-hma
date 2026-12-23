@@ -18,20 +18,20 @@
   const fmtInt = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 0 });
 
   const state = {
-    dims: { tipos: [], auditores: [], prestaciones: [] },
-    rows: [], // [anio, mes, tipoIdx, audIdx, prestIdx, atenciones, ym]
+    dims: { fechas: [], tipos: [], auditores: [], prestaciones: [] },
+    fechaMeta: [], // [{ fecha: "YYYY-MM-DD", y, m, ym }]
+    rows: [],      // [{ d, t, a, p, cnt }]
     years: [],
-    minYm: "",
-    maxYm: "",
-    defaultFromYm: "",
-    defaultToYm: "",
-    granularity: "month",
-    audLimit: 15,
+    minDate: "",
+    maxDate: "",
+    defaultFromDate: "",
+    defaultToDate: "",
+    granularity: "month", // "day" | "month" | "year"
     filters: {
       tipo: new Set(),
       auditor: new Set(),
-      ymFrom: "",
-      ymTo: "",
+      dateFrom: "",
+      dateTo: "",
       chartPeriod: null,
       chartTipo: null,
       chartAuditor: null,
@@ -58,6 +58,12 @@
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + "M";
     if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
     return fmtInt.format(n);
+  }
+
+  function formatDateDMY(iso) {
+    if (!iso || iso.length < 10) return iso || "";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
   }
 
   /* ============ SLICERS ============ */
@@ -146,27 +152,65 @@
     document.querySelectorAll(".slicer-trigger").forEach((t) => t.setAttribute("aria-expanded", "false"));
   }
 
-  function setupPeriodControls() {
-    const fromEl = document.getElementById("month-from");
-    const toEl = document.getElementById("month-to");
+  function setupDateControls() {
+    const fromEl = document.getElementById("date-from");
+    const toEl = document.getElementById("date-to");
+    const rMin = document.getElementById("range-min");
+    const rMax = document.getElementById("range-max");
+    const fill = document.getElementById("range-track-fill");
     const pillsWrap = document.getElementById("year-pills");
 
-    fromEl.min = state.minYm;
-    fromEl.max = state.maxYm;
-    toEl.min = state.minYm;
-    toEl.max = state.maxYm;
-    fromEl.value = state.filters.ymFrom;
-    toEl.value = state.filters.ymTo;
+    const fechas = state.dims.fechas;
+    const maxIdx = Math.max(0, fechas.length - 1);
+
+    rMin.min = 0;
+    rMin.max = maxIdx;
+    rMax.min = 0;
+    rMax.max = maxIdx;
+
+    fromEl.min = state.minDate;
+    fromEl.max = state.maxDate;
+    toEl.min = state.minDate;
+    toEl.max = state.maxDate;
+
+    function getYearEnd(yr) {
+      const dec = `${yr}-12-31`;
+      return dec > state.maxDate ? state.maxDate : dec;
+    }
+
+    function updateTrackFill() {
+      const denom = maxIdx || 1;
+      const p1 = (Number(rMin.value) / denom) * 100;
+      const p2 = (Number(rMax.value) / denom) * 100;
+      fill.style.left = `${p1}%`;
+      fill.style.width = `${Math.max(0, p2 - p1)}%`;
+    }
+
+    function syncSlidersFromDates() {
+      if (!fechas.length) return;
+      let iMin = fechas.findIndex((d) => d >= state.filters.dateFrom);
+      if (iMin < 0) iMin = maxIdx;
+      let iMax = maxIdx;
+      for (let i = maxIdx; i >= 0; i--) {
+        if (fechas[i] <= state.filters.dateTo) {
+          iMax = i;
+          break;
+        }
+      }
+      if (iMin > iMax) iMin = iMax;
+      rMin.value = iMin;
+      rMax.value = iMax;
+      updateTrackFill();
+    }
 
     function highlightYearPills() {
       pillsWrap.querySelectorAll(".year-pill").forEach((btn) => {
         const yr = btn.dataset.year;
-        let isMatch = false;
-        if (yr === "ALL") {
-          isMatch = state.filters.ymFrom === state.minYm && state.filters.ymTo === state.maxYm;
-        } else {
-          isMatch = state.filters.ymFrom === `${yr}-01` && state.filters.ymTo === `${yr}-12`;
-        }
+        const isMatch =
+          yr === "ALL"
+            ? state.filters.dateFrom === state.minDate && state.filters.dateTo === state.maxDate
+            : state.filters.dateFrom === `${yr}-01-01` &&
+              (state.filters.dateTo === `${yr}-12-31` || state.filters.dateTo === getYearEnd(yr));
         btn.classList.toggle("active", isMatch);
       });
     }
@@ -180,72 +224,103 @@
       btn.addEventListener("click", () => {
         const yr = btn.dataset.year;
         if (yr === "ALL") {
-          state.filters.ymFrom = state.minYm;
-          state.filters.ymTo = state.maxYm;
+          state.filters.dateFrom = state.minDate;
+          state.filters.dateTo = state.maxDate;
         } else {
-          state.filters.ymFrom = `${yr}-01`;
-          state.filters.ymTo = `${yr}-12`;
+          state.filters.dateFrom = `${yr}-01-01`;
+          state.filters.dateTo = getYearEnd(yr);
         }
-        fromEl.value = state.filters.ymFrom;
-        toEl.value = state.filters.ymTo;
+        fromEl.value = state.filters.dateFrom;
+        toEl.value = state.filters.dateTo;
         state.filters.chartPeriod = null;
+        syncSlidersFromDates();
         highlightYearPills();
         updateDashboard();
       });
     });
 
+    rMin.addEventListener("input", () => {
+      if (Number(rMin.value) > Number(rMax.value)) rMin.value = rMax.value;
+      state.filters.dateFrom = fechas[Number(rMin.value)] || state.minDate;
+      fromEl.value = state.filters.dateFrom;
+      updateTrackFill();
+      highlightYearPills();
+      updateDashboard();
+    });
+
+    rMax.addEventListener("input", () => {
+      if (Number(rMax.value) < Number(rMin.value)) rMax.value = rMin.value;
+      state.filters.dateTo = fechas[Number(rMax.value)] || state.maxDate;
+      toEl.value = state.filters.dateTo;
+      updateTrackFill();
+      highlightYearPills();
+      updateDashboard();
+    });
+
     fromEl.addEventListener("change", () => {
-      state.filters.ymFrom = fromEl.value || state.minYm;
-      if (state.filters.ymFrom > state.filters.ymTo) {
-        state.filters.ymTo = state.filters.ymFrom;
-        toEl.value = state.filters.ymTo;
+      state.filters.dateFrom = fromEl.value || state.minDate;
+      if (state.filters.dateFrom > state.filters.dateTo) {
+        state.filters.dateTo = state.filters.dateFrom;
+        toEl.value = state.filters.dateTo;
       }
+      state.filters.chartPeriod = null;
+      syncSlidersFromDates();
       highlightYearPills();
       updateDashboard();
     });
 
     toEl.addEventListener("change", () => {
-      state.filters.ymTo = toEl.value || state.maxYm;
-      if (state.filters.ymTo < state.filters.ymFrom) {
-        state.filters.ymFrom = state.filters.ymTo;
-        fromEl.value = state.filters.ymFrom;
+      state.filters.dateTo = toEl.value || state.maxDate;
+      if (state.filters.dateTo < state.filters.dateFrom) {
+        state.filters.dateFrom = state.filters.dateTo;
+        fromEl.value = state.filters.dateFrom;
       }
+      state.filters.chartPeriod = null;
+      syncSlidersFromDates();
       highlightYearPills();
       updateDashboard();
     });
 
-    state.syncPeriodUI = () => {
-      fromEl.value = state.filters.ymFrom;
-      toEl.value = state.filters.ymTo;
+    state.syncDateUI = () => {
+      fromEl.value = state.filters.dateFrom;
+      toEl.value = state.filters.dateTo;
+      syncSlidersFromDates();
       highlightYearPills();
     };
-    highlightYearPills();
+    state.syncDateUI();
   }
 
   /* ============ FILTERING ============ */
   function getFiltered(excludeChart = null) {
     const f = state.filters;
     const { tipos, auditores, prestaciones } = state.dims;
-    return state.rows.filter((r) => {
-      if (f.ymFrom && r.ym < f.ymFrom) return false;
-      if (f.ymTo && r.ym > f.ymTo) return false;
+    const meta = state.fechaMeta;
+    const gran = state.granularity;
 
-      const t = tipos[r.t];
-      const a = auditores[r.a];
-      const p = prestaciones[r.p];
+    // Convertir filtros de tipo/auditor a booleans por índice para máxima velocidad (30k filas en <2ms)
+    const tipoOk = tipos.map((t) => f.tipo.has(t));
+    const audOk = auditores.map((a) => f.auditor.has(a));
 
-      if (!f.tipo.has(t)) return false;
-      if (!f.auditor.has(a)) return false;
+    const out = [];
+    const rows = state.rows;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!tipoOk[r.t] || !audOk[r.a]) continue;
 
-      if (f.chartTipo && excludeChart !== "tipo" && t !== f.chartTipo) return false;
-      if (f.chartAuditor && excludeChart !== "auditor" && a !== f.chartAuditor) return false;
-      if (f.chartPrest && excludeChart !== "prest" && p !== f.chartPrest) return false;
+      const fm = meta[r.d];
+      if (f.dateFrom && fm.fecha < f.dateFrom) continue;
+      if (f.dateTo && fm.fecha > f.dateTo) continue;
+
+      if (f.chartTipo && excludeChart !== "tipo" && tipos[r.t] !== f.chartTipo) continue;
+      if (f.chartAuditor && excludeChart !== "auditor" && auditores[r.a] !== f.chartAuditor) continue;
+      if (f.chartPrest && excludeChart !== "prest" && prestaciones[r.p] !== f.chartPrest) continue;
       if (f.chartPeriod && excludeChart !== "period") {
-        const pk = state.granularity === "year" ? String(r.y) : r.ym;
-        if (pk !== f.chartPeriod) return false;
+        const pk = gran === "year" ? String(fm.y) : gran === "day" ? fm.fecha : fm.ym;
+        if (pk !== f.chartPeriod) continue;
       }
-      return true;
-    });
+      out.push(r);
+    }
+    return out;
   }
 
   function hasActiveFilters() {
@@ -253,8 +328,8 @@
     return (
       f.tipo.size !== state.dims.tipos.length ||
       f.auditor.size !== state.dims.auditores.length ||
-      f.ymFrom !== state.defaultFromYm ||
-      f.ymTo !== state.defaultToYm ||
+      f.dateFrom !== state.defaultFromDate ||
+      f.dateTo !== state.defaultToDate ||
       Boolean(f.chartPeriod || f.chartTipo || f.chartAuditor || f.chartPrest)
     );
   }
@@ -262,8 +337,8 @@
   function resetFilters() {
     state.filters.tipo = new Set(state.dims.tipos);
     state.filters.auditor = new Set(state.dims.auditores);
-    state.filters.ymFrom = state.defaultFromYm;
-    state.filters.ymTo = state.defaultToYm;
+    state.filters.dateFrom = state.defaultFromDate;
+    state.filters.dateTo = state.defaultToDate;
     state.filters.chartPeriod = null;
     state.filters.chartTipo = null;
     state.filters.chartAuditor = null;
@@ -276,7 +351,7 @@
     if (sa) sa.value = "";
     syncHeader("tipo", state.dims.tipos.length, "Todos");
     syncHeader("auditor", state.dims.auditores.length, "Todos");
-    if (state.syncPeriodUI) state.syncPeriodUI();
+    if (state.syncDateUI) state.syncDateUI();
     updateDashboard();
   }
 
@@ -286,12 +361,14 @@
     const audSet = new Set();
     const prestSet = new Set();
     const ymSet = new Set();
+    const meta = state.fechaMeta;
 
-    for (const r of rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       total += r.cnt;
       audSet.add(r.a);
       prestSet.add(r.p);
-      ymSet.add(r.ym);
+      ymSet.add(meta[r.d].ym);
     }
     const prom = ymSet.size ? Math.round(total / ymSet.size) : 0;
 
@@ -338,14 +415,24 @@
 
   function renderTrend() {
     const rows = getFiltered("period");
+    const meta = state.fechaMeta;
+    const gran = state.granularity;
     const byP = new Map();
-    for (const r of rows) {
-      const k = state.granularity === "year" ? String(r.y) : r.ym;
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const fm = meta[r.d];
+      const k = gran === "year" ? String(fm.y) : gran === "day" ? fm.fecha : fm.ym;
       byP.set(k, (byP.get(k) || 0) + r.cnt);
     }
+
     const keys = Array.from(byP.keys()).sort();
     const labels = keys.map((k) => {
-      if (state.granularity === "year") return k;
+      if (gran === "year") return k;
+      if (gran === "day") {
+        const [, m, d] = k.split("-");
+        return `${d}/${m}`;
+      }
       const [y, m] = k.split("-");
       return `${MONTH_SHORT[parseInt(m, 10) - 1]}\n${y}`;
     });
@@ -357,8 +444,10 @@
       itemStyle: { color: active ? (active === k ? BLUE : CYAN_DIM) : BLUE }
     }));
 
+    const showLabels = keys.length <= 35;
+
     state.charts.trend.setOption({
-      animationDuration: 300,
+      animationDuration: 280,
       grid: { top: 28, right: 20, bottom: 36, left: 56 },
       tooltip: {
         trigger: "axis",
@@ -366,9 +455,11 @@
           const it = items[0];
           if (!it) return "";
           let title = it.data.periodKey;
-          if (state.granularity === "month") {
+          if (gran === "month") {
             const [y, m] = title.split("-");
             title = `${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+          } else if (gran === "day") {
+            title = formatDateDMY(title);
           }
           return `<div style="font-weight:700;color:${BLUE}">${escapeHtml(title)}</div>
                   <div>Atenciones Plataforma: <b>${fmtInt.format(it.value)}</b></div>`;
@@ -379,7 +470,7 @@
         data: labels,
         axisLine: { lineStyle: { color: "#cbd5e1" } },
         axisTick: { show: false },
-        axisLabel: { fontSize: 10.5, color: "#334155" }
+        axisLabel: { fontSize: 10, color: "#334155" }
       },
       yAxis: {
         type: "value",
@@ -391,8 +482,8 @@
           type: "line",
           smooth: 0.25,
           symbol: "circle",
-          symbolSize: 8,
-          lineStyle: { width: 3, color: CYAN },
+          symbolSize: keys.length > 60 ? 4 : 7,
+          lineStyle: { width: 2.8, color: CYAN },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
               { offset: 0, color: "rgba(44, 188, 212, 0.35)" },
@@ -400,9 +491,9 @@
             ])
           },
           label: {
-            show: true,
+            show: showLabels,
             position: "top",
-            fontSize: 10,
+            fontSize: 9.5,
             fontWeight: 600,
             color: "#1e293b",
             formatter: (p) => formatCompact(p.value)
@@ -416,7 +507,8 @@
   function renderTipo() {
     const rows = getFiltered("tipo");
     const byT = new Map();
-    for (const r of rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       const name = state.dims.tipos[r.t];
       byT.set(name, (byT.get(name) || 0) + r.cnt);
     }
@@ -433,7 +525,7 @@
       }));
 
     state.charts.tipo.setOption({
-      animationDuration: 300,
+      animationDuration: 280,
       tooltip: {
         trigger: "item",
         formatter: (p) => `<b>${escapeHtml(p.name)}</b><br/>Atenciones: <b>${fmtInt.format(p.value)}</b> (${p.percent}%)`
@@ -454,8 +546,10 @@
   function renderHorizontalBar(chart, countId, rows, dimKey, activeVal, maxLabel) {
     const dict = state.dims[dimKey];
     const map = new Map();
-    for (const r of rows) {
-      const name = dict[r[dimKey === "auditores" ? "a" : "p"]];
+    const field = dimKey === "auditores" ? "a" : "p";
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const name = dict[r[field]];
       map.set(name, (map.get(name) || 0) + r.cnt);
     }
     const sorted = Array.from(map.entries())
@@ -478,7 +572,7 @@
     const needsScroll = sorted.length > visibleBars;
 
     chart.setOption({
-      animationDuration: 300,
+      animationDuration: 280,
       grid: { top: 6, right: needsScroll ? 70 : 56, bottom: 20, left: 8, containLabel: true },
       dataZoom: needsScroll
         ? [
@@ -543,7 +637,10 @@
     resetBtn.classList.toggle("hidden", !hasActiveFilters());
 
     const parts = [];
-    if (state.filters.chartPeriod) parts.push(`Periodo: ${state.filters.chartPeriod}`);
+    if (state.filters.chartPeriod) {
+      const p = state.granularity === "day" ? formatDateDMY(state.filters.chartPeriod) : state.filters.chartPeriod;
+      parts.push(`Periodo: ${p}`);
+    }
     if (state.filters.chartTipo) parts.push(`Tipo: ${state.filters.chartTipo}`);
     if (state.filters.chartAuditor) parts.push(`Auditor: ${truncateLabel(state.filters.chartAuditor, 18)}`);
     if (state.filters.chartPrest) parts.push(`Prestación: ${truncateLabel(state.filters.chartPrest, 20)}`);
@@ -572,37 +669,40 @@
       const raw = await resp.json();
 
       state.dims = raw.dims;
+      state.fechaMeta = (raw.dims.fechas || []).map((f) => {
+        const y = parseInt(f.slice(0, 4), 10);
+        const m = parseInt(f.slice(5, 7), 10);
+        return { fecha: f, y, m, ym: f.slice(0, 7) };
+      });
       state.rows = (raw.rows || []).map((r) => ({
-        y: r[0],
-        m: r[1],
-        t: r[2],
-        a: r[3],
-        p: r[4],
-        cnt: r[5],
-        ym: `${r[0]}-${String(r[1]).padStart(2, "0")}`
+        d: r[0],
+        t: r[1],
+        a: r[2],
+        p: r[3],
+        cnt: r[4]
       }));
 
       document.getElementById("meta-updated").textContent = `Actualizado: ${raw.updatedAt || "—"}`;
 
-      const yms = Array.from(new Set(state.rows.map((r) => r.ym))).sort();
-      state.years = Array.from(new Set(state.rows.map((r) => r.y))).sort((a, b) => a - b);
-      state.minYm = yms[0] || "2025-01";
-      state.maxYm = yms[yms.length - 1] || "2026-12";
+      const fechas = state.dims.fechas || [];
+      state.years = Array.from(new Set(state.fechaMeta.map((f) => f.y))).sort((a, b) => a - b);
+      state.minDate = fechas[0] || "2025-01-01";
+      state.maxDate = fechas[fechas.length - 1] || new Date().toISOString().slice(0, 10);
 
-      // Por defecto igual al PBIX: último año disponible (ej. 2026)
+      // Por defecto igual al PBIX: año del último periodo registrado hasta el último día registrado
       const latestYear = state.years[state.years.length - 1];
-      state.defaultFromYm = latestYear ? `${latestYear}-01` : state.minYm;
-      state.defaultToYm = latestYear ? `${latestYear}-12` : state.maxYm;
+      state.defaultFromDate = latestYear ? `${latestYear}-01-01` : state.minDate;
+      state.defaultToDate = state.maxDate;
 
       state.filters.tipo = new Set(state.dims.tipos);
       state.filters.auditor = new Set(state.dims.auditores);
-      state.filters.ymFrom = state.defaultFromYm;
-      state.filters.ymTo = state.defaultToYm;
+      state.filters.dateFrom = state.defaultFromDate;
+      state.filters.dateTo = state.defaultToDate;
 
       setupPopovers();
       setupDropdown("tipo", state.dims.tipos, "Todos");
       setupDropdown("auditor", state.dims.auditores, "Todos");
-      setupPeriodControls();
+      setupDateControls();
 
       document.getElementById("btn-reset-filters").addEventListener("click", resetFilters);
       document.querySelectorAll("[data-granularity]").forEach((btn) => {
@@ -611,14 +711,6 @@
           btn.classList.add("active");
           state.granularity = btn.dataset.granularity;
           state.filters.chartPeriod = null;
-          updateDashboard();
-        });
-      });
-      document.querySelectorAll("[data-aud-limit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-aud-limit]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.audLimit = parseInt(btn.dataset.audLimit, 10);
           updateDashboard();
         });
       });
