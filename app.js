@@ -908,6 +908,13 @@
     const exportCsvBtn = document.getElementById("btn-export-csv");
     if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportFilteredCsv);
 
+    const pdfBtn = document.getElementById("btn-export-pdf");
+    if (pdfBtn) {
+      pdfBtn.addEventListener("click", () => {
+        window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Tercerizacion");
+      });
+    }
+
     document.querySelectorAll("#detail-table thead th.sortable").forEach((th) => {
       th.addEventListener("click", () => {
         const key = th.dataset.sort;
