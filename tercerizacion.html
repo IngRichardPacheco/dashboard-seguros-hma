@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="styles.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
           onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';document.head.appendChild(s);"></script>
 </head>
 <body>
   <div class="bg-layer" aria-hidden="true"></div>
@@ -21,6 +25,9 @@
           <h1>DASHBOARD EJECUTIVO - TERCERIZACIÓN OFICINA DE SEGUROS HMA</h1>
           <div class="meta-bar">
             <a href="index.html" class="btn-menu-back">← Menú Principal</a>
+            <button type="button" class="btn-pdf" id="btn-export-pdf" title="Exportar dashboard de Tercerización a PDF">
+              📄 Exportar PDF
+            </button>
             <span class="meta-pill" id="meta-updated">Cargando datos...</span>
             <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
             <button type="button" class="btn-reset hidden" id="btn-reset-filters" title="Limpiar todos los filtros">
@@ -219,6 +226,7 @@
     <div class="error-banner hidden" id="error-banner" role="alert"></div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="pdf-export.js?v=1"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
