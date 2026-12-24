@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Analítico de Producción - Oficina de Seguros HMA</title>
   <link rel="icon" type="image/png" href="assets/logo-hma.png" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
           onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
@@ -25,8 +25,8 @@
           <h1 id="page-main-title">DASHBOARD ANALÍTICO DE PRODUCCIÓN - OFICINA DE SEGUROS HMA</h1>
           <div class="meta-bar">
             <a href="index.html" class="btn-menu-back">← Menú Principal</a>
-            <button type="button" class="btn-pdf" id="btn-export-pdf" title="Exportar dashboard actual a PDF">
-              📄 Exportar PDF
+            <button type="button" class="btn-pdf" id="btn-export-pdf" title="Exportar las 6 vistas de Producción en un solo PDF">
+              📄 Exportar PDF (6 vistas)
             </button>
             <span class="meta-pill" id="meta-updated">Cargando datos...</span>
             <span class="meta-pill meta-pill-filter hidden" id="meta-active-filters"></span>
@@ -91,6 +91,9 @@
       <button type="button" class="page-tab-btn" data-tab="comparativo" role="tab">5. Comparativo Año y Mes</button>
       <button type="button" class="page-tab-btn" data-tab="observados" role="tab">6. Atenciones vs Observados</button>
     </nav>
+
+    <!-- Banner visible solo durante la captura del PDF multi-vista -->
+    <div class="pdf-section-banner" id="pdf-section-banner"></div>
 
     <!-- ======================================================
          TAB 1: PRODUCCION (PAGINA PRINCIPAL)
@@ -406,7 +409,7 @@
     <div class="error-banner hidden" id="error-banner" role="alert"></div>
   </div>
 
-  <script src="pdf-export.js?v=1"></script>
-  <script src="produccion.js?v=4"></script>
+  <script src="pdf-export.js?v=2"></script>
+  <script src="produccion.js?v=5"></script>
 </body>
 </html>
