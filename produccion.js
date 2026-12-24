@@ -55,6 +55,7 @@
     defaultFromYm: "",
     defaultToYm: "",
     activeTab: "resumen",
+    isExportingPdf: false,
     filters: {
       tipo: new Set(),
       auditor: new Set(),
@@ -327,6 +328,10 @@
     renderActiveTab();
   }
 
+  function animMs() {
+    return state.isExportingPdf ? 0 : 280;
+  }
+
   function getChart(id) {
     if (!state.charts[id]) {
       const el = document.getElementById(id);
@@ -394,7 +399,7 @@
         itemStyle: { color: activeYm ? (activeYm === k ? BLUE : CYAN_DIM) : BLUE }
       }));
       ch.setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         grid: { top: 28, right: 18, bottom: 34, left: 60 },
         tooltip: {
           trigger: "axis",
@@ -473,7 +478,7 @@
           }
         }));
       ch.setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         tooltip: {
           trigger: "item",
           formatter: (p) =>
@@ -530,7 +535,7 @@
       const visibleBars = 12;
       const needsScroll = sorted.length > visibleBars;
       ch.setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         grid: { top: 6, right: needsScroll ? 70 : 56, bottom: 20, left: 8, containLabel: true },
         dataZoom: needsScroll
           ? [
@@ -644,7 +649,7 @@
 
     const renderGrouped = (id, metric, isMoney) => {
       getChart(id).setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "shadow" },
@@ -701,7 +706,7 @@
         })
       }));
       getChart(id).setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "shadow" },
@@ -785,7 +790,7 @@
         });
       }
       getChart(id).setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "shadow" },
@@ -840,7 +845,7 @@
         })
       }));
       getChart(id).setOption({
-        animationDuration: 280,
+        animationDuration: animMs(),
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "shadow" },
@@ -1118,7 +1123,60 @@
       const pdfBtn = document.getElementById("btn-export-pdf");
       if (pdfBtn) {
         pdfBtn.addEventListener("click", () => {
-          window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Producción");
+          const views = [
+            { id: "resumen", title: "1. Producción" },
+            { id: "tipo-anio", title: "2. Tipo Atención por Año" },
+            { id: "tipo-mes", title: "3. Tipo Atención Año y Mes" },
+            { id: "anio", title: "4. Atención por Año" },
+            { id: "comparativo", title: "5. Comparativo Año y Mes" },
+            { id: "observados", title: "6. Atenciones vs Observados" }
+          ];
+
+          const saved = {
+            tab: state.activeTab,
+            ymFrom: state.filters.ymFrom,
+            ymTo: state.filters.ymTo,
+            chartTipo: state.filters.chartTipo,
+            chartAuditor: state.filters.chartAuditor,
+            chartYm: state.filters.chartYm
+          };
+
+          window.exportMultiViewToPdf(
+            pdfBtn,
+            "Dashboard Seguros HMA - Producción",
+            views,
+            async (view) => {
+              state.isExportingPdf = true;
+              state.activeTab = view.id;
+              document.querySelectorAll(".page-tab-btn").forEach((b) =>
+                b.classList.toggle("active", b.dataset.tab === view.id)
+              );
+              document.querySelectorAll(".tab-panel").forEach((p) =>
+                p.classList.toggle("hidden", p.id !== `tab-${view.id}`)
+              );
+              applyTabDefaultRange(view.id);
+              renderActiveTab();
+              Object.values(state.charts).forEach((c) => c && c.resize());
+              return `Periodo: ${state.filters.ymFrom} a ${state.filters.ymTo}`;
+            },
+            () => {
+              state.isExportingPdf = false;
+              state.activeTab = saved.tab;
+              state.filters.ymFrom = saved.ymFrom;
+              state.filters.ymTo = saved.ymTo;
+              state.filters.chartTipo = saved.chartTipo;
+              state.filters.chartAuditor = saved.chartAuditor;
+              state.filters.chartYm = saved.chartYm;
+              document.querySelectorAll(".page-tab-btn").forEach((b) =>
+                b.classList.toggle("active", b.dataset.tab === saved.tab)
+              );
+              document.querySelectorAll(".tab-panel").forEach((p) =>
+                p.classList.toggle("hidden", p.id !== `tab-${saved.tab}`)
+              );
+              if (state.syncPeriodUI) state.syncPeriodUI();
+              renderActiveTab();
+            }
+          );
         });
       }
 
