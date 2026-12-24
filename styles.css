@@ -714,11 +714,33 @@ body {
   cursor: wait;
 }
 
+/* Banner de sección visible únicamente al exportar PDF multi-vista */
+.pdf-section-banner {
+  display: none;
+  background: var(--blue-hma);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  letter-spacing: 0.2px;
+}
+
+body.pdf-capturing .pdf-section-banner {
+  display: block;
+}
+
 /* Estilos limpios durante captura PDF y modo impresión */
 body.pdf-capturing .slicer-card,
 body.pdf-capturing .visual-card {
   backdrop-filter: none !important;
   background: #ffffff !important;
+}
+
+body.pdf-capturing .table-scroll,
+body.pdf-capturing .table-scroll-compact {
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 body.pdf-capturing .btn-menu-back,
