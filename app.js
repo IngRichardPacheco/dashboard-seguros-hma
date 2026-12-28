@@ -783,7 +783,7 @@
     return rows;
   }
 
-  function renderTable(terc) {
+  function renderTable(terc, maxVisibleRows = 0) {
     const rows = getTableRows(terc);
     const tbody = document.getElementById("table-body");
     const totalMonto = rows.reduce((acc, r) => acc + r.monto, 0);
@@ -797,7 +797,10 @@
       return;
     }
 
-    tbody.innerHTML = rows
+    const displayRows = maxVisibleRows > 0 && rows.length > maxVisibleRows ? rows.slice(0, maxVisibleRows) : rows;
+    const hiddenCount = rows.length - displayRows.length;
+
+    let html = displayRows
       .map((r) => `
         <tr title="${escapeHtml(r.empresa)} | DNI: ${escapeHtml(r.dni)} | CIE10: ${escapeHtml(r.cie10)}">
           <td class="col-num">${r.anio || ""}</td>
@@ -814,6 +817,18 @@
         </tr>
       `)
       .join("");
+
+    if (hiddenCount > 0) {
+      html += `
+        <tr>
+          <td colspan="6" style="text-align:center;font-style:italic;color:#475569;background:#f1f5f9;padding:6px;">
+            … y ${fmtInt.format(hiddenCount)} registros adicionales (total filtrado: ${fmtInt.format(rows.length)} registros)
+          </td>
+        </tr>
+      `;
+    }
+
+    tbody.innerHTML = html;
   }
 
   function exportFilteredCsv() {
@@ -911,7 +926,17 @@
     const pdfBtn = document.getElementById("btn-export-pdf");
     if (pdfBtn) {
       pdfBtn.addEventListener("click", () => {
-        window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Tercerizacion");
+        window.exportDashboardToPdf(pdfBtn, "Dashboard Seguros HMA - Tercerizacion", {
+          beforeCapture: () => {
+            const { terc } = getFilteredData();
+            renderTable(terc, 13);
+            Object.values(state.charts).forEach((ch) => ch && ch.resize());
+          },
+          afterCapture: () => {
+            const { terc } = getFilteredData();
+            renderTable(terc);
+          }
+        });
       });
     }
 
