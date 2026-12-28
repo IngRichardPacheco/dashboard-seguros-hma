@@ -29,7 +29,7 @@
     }
   }
 
-  async function exportDashboardToPdf(buttonEl, fileNameBase) {
+  async function exportDashboardToPdf(buttonEl, fileNameBase, options = {}) {
     const shell = document.querySelector(".dashboard-shell");
     if (!shell) return;
 
@@ -49,7 +49,11 @@
       }
 
       document.body.classList.add("pdf-capturing");
-      await new Promise((r) => setTimeout(r, 120));
+      if (typeof options.beforeCapture === "function") {
+        await options.beforeCapture();
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 150));
 
       const canvas = await window.html2canvas(shell, {
         scale: 2,
@@ -57,7 +61,7 @@
         allowTaint: false,
         backgroundColor: "#eef5f8",
         logging: false,
-        windowWidth: Math.max(shell.scrollWidth, 1280)
+        windowWidth: Math.max(shell.scrollWidth, 1340)
       });
 
       const { jsPDF } = window.jspdf;
@@ -74,6 +78,9 @@
       console.error("Error generando PDF, usando diálogo de impresión:", err);
       window.print();
     } finally {
+      if (typeof options.afterCapture === "function") {
+        options.afterCapture();
+      }
       document.body.classList.remove("pdf-capturing");
       document.title = prevTitle;
       if (buttonEl) {
